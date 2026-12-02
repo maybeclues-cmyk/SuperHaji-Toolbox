@@ -99,9 +99,21 @@ body{margin:0}
 .recipe-panel__entry{flex-wrap:nowrap}
 .recipe-panel__gift-name{white-space:nowrap}
 .recipe-panel__packs{display:flex;flex-wrap:wrap;gap:8px}
+/* 合成页饰品的分类角标（右下角，对标饰品卡） */
+.recipe-category{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 0 3px rgba(0,0,0,.9));pointer-events:none;z-index:2}
+/* 详情弹窗里借用合成页那块：缩小，别把弹窗撑爆 */
+#modalBody .recipe-icon{width:44px !important;height:44px !important}
+#modalBody .recipe-icon-wrapper{width:44px !important;height:44px !important;cursor:pointer}
+#modalBody .recipe-icon-wrapper .recipe-category{width:15px;height:15px;right:-2px;bottom:-2px}
+#modalBody .recipe-icon-wrapper .recipe-rarity{font-size:11px !important}
+#modalBody .recipe-panel__list{gap:6px;margin-bottom:6px}
 #hoverPanel{padding-top:38px}
 #hoverPanel .recipe-panel__label{margin:8px 0 6px}
 #hoverPanel .recipe-panel__gift-icon{width:48px;height:48px}
+#hoverPanel .recipe-icon{width:44px !important;height:44px !important}
+#hoverPanel .recipe-icon-wrapper{width:44px !important;height:44px !important}
+#hoverPanel .recipe-icon-wrapper .recipe-category{width:14px;height:14px}
+#hoverPanel .recipe-icon-wrapper .recipe-rarity{font-size:11px !important}
 #hoverPanel .recipe-panel__pack-img{width:48px;height:48px}
 .selected-item__remove{z-index:3;opacity:0;transition:opacity .15s;pointer-events:none}
 .selected-item:hover .selected-item__remove{opacity:1;pointer-events:auto}
@@ -211,7 +223,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v49';
-const PAGE_VER = '28a';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28b';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -448,7 +460,7 @@ function showHover(id){
   const usedIn = S.recipes.filter(x => (x.materialIds||[]).some(m=>String(m)===String(g.id)));
   const pk = packsOf(g.id);
   const entry = (gid,name) => `<span class="recipe-panel__entry"><img class="recipe-panel__gift-icon" src="${icon(gid)}" onerror="this.style.display='none'"><span class="recipe-panel__gift-name">${esc(name)}</span></span>`;
-  const matHtml = mid => { const m=giftById(mid); return m ? entry(m.id,m.name) : `<span class="recipe-panel__gift-name">${esc(mid)}</span>`; };
+  const matHtml = mid => { const m=giftById(mid); return m ? recipeIcon(m) : `<span class="recipe-panel__gift-name">${esc(mid)}</span>`; };
   const pickHtml = rr => {
     const p = rr && rr.pickAny;
     if(!p || !Array.isArray(p.from) || !p.from.length) return '';
@@ -462,7 +474,7 @@ function showHover(id){
     <button class="recipe-panel__close" onclick="document.getElementById('hoverPanel').classList.remove('open')">×</button>
     ${(recs.length||usedIn.length)?`<div class="recipe-panel__label">合成方式</div>
     ${recs.map(rr=>{ const pick=pickHtml(rr); return `<div class="recipe-panel__list">${(rr.materialIds||[]).map(matHtml).join('<span class="recipe-panel__plus">+</span>')}${pick?`<span class="recipe-panel__plus">+</span>${pick}`:''}</div>`; }).join('')}
-    ${usedIn.map(rr=>{const res=giftById(rr.resultId);return `<div class="recipe-panel__list"><span class="recipe-panel__gift-name">可合成 </span>${res?entry(res.id,res.name):esc(rr.resultId)}</div>`}).join('')}`:''}
+    ${usedIn.map(rr=>{const res=giftById(rr.resultId);return `<div class="recipe-panel__list"><span class="recipe-panel__gift-name">可合成 </span>${res?recipeIcon(res):esc(rr.resultId)}</div>`}).join('')}`:''}
     ${pk.length?`<div class="recipe-panel__label">所属卡包</div><div class="recipe-panel__packs">${pk.map(n=>{const p=S.packs.find(x=>x.name===n);return `<div class="recipe-panel__pack-item">${p&&p.imageKey?`<img class="recipe-panel__pack-img" src="${coverSrc(p)}" onerror="this.style.display='none'">`:''}<span class="recipe-panel__pack-name">${esc(n)}${isRep?' 复刻':''}</span></div>`}).join('')}</div>`:''}`;
   panel.classList.add('open');
 }
@@ -476,7 +488,7 @@ function openGift(id, grade){
   const recs = S.recipes.filter(x=>String(x.resultId)===String(g.id));
   const usedIn = S.recipes.filter(x=>(x.materialIds||[]).some(m=>String(m)===String(g.id)));
   const entry = (gid,name) => `<span class="recipe-panel__entry"><img class="recipe-panel__gift-icon" src="${icon(gid)}" onerror="this.style.display='none'"><span class="recipe-panel__gift-name">${esc(name)}</span></span>`;
-  const matHtml = mid => { const m=giftById(mid); return m ? entry(m.id,m.name) : `<span class="recipe-panel__gift-name">${esc(mid)}</span>`; };
+  const matHtml = mid => { const m=giftById(mid); return m ? recipeIcon(m) : `<span class="recipe-panel__gift-name">${esc(mid)}</span>`; };
   const pickHtml = rr => {
     const p = rr && rr.pickAny;
     if(!p || !Array.isArray(p.from) || !p.from.length) return '';
@@ -497,9 +509,14 @@ function openGift(id, grade){
       <button class="plan-toggle ${S.sel.includes(String(g.id))?'in-plan':''}" id="planToggle">${S.sel.includes(String(g.id))?'− 从楼层规划移除':'+ 加入楼层规划'}</button>
     </div>
     ${d[cur]?`<div class="modal-description">${describe(d[cur])}</div>`:''}
-    ${(()=>{ const rel=[...recs,...usedIn].filter((v,i,a)=>a.indexOf(v)===i); return rel.length?`<div class="recipe-panel__label">合成方式</div>${rel.map(rr=>{ const pick=pickHtml(rr); return `<div class="recipe-panel__list">${(rr.materialIds||[]).map(matHtml).join('<span class="recipe-panel__plus">+</span>')}${pick?`<span class="recipe-panel__plus">+</span>${pick}`:''}<span class="recipe-panel__plus">=</span>${(()=>{const res=giftById(rr.resultId);return res?entry(res.id,res.name):`<span class="recipe-panel__gift-name">${esc(rr.resultId)}</span>`})()}</div>`; }).join('')}`:'' })()}`;
+    ${(()=>{ const rel=[...recs,...usedIn].filter((v,i,a)=>a.indexOf(v)===i); return rel.length?`<div class="recipe-panel__label">合成方式</div>${rel.map(rr=>{ const pick=pickHtml(rr); return `<div class="recipe-panel__list">${(rr.materialIds||[]).map(matHtml).join('<span class="recipe-panel__plus">+</span>')}${pick?`<span class="recipe-panel__plus">+</span>${pick}`:''}<span class="recipe-panel__plus">=</span>${(()=>{const res=giftById(rr.resultId);return res?recipeIcon(res):`<span class="recipe-panel__gift-name">${esc(rr.resultId)}</span>`})()}</div>`; }).join('')}`:'' })()}`;
   $('modal').classList.add('open');
   document.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>openGift(id, b.dataset.grade));
+  /* 合成方式里的小图标也能点开（跳到那个饰品的详情） */
+  document.querySelectorAll('#modalBody .recipe-icon-wrapper[data-id]').forEach(el=>{
+    el.onclick = ev => { ev.stopPropagation(); openGift(el.dataset.id); };
+    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} };
+  });
   /* 点详情里的按钮也能加/移除，手机上没有右键 */
   const pt = $('planToggle');
   if(pt) pt.onclick = () => {
@@ -672,7 +689,8 @@ function packDetailHtml(p){
 /* ---------- 合成 ---------- */
 function recipeIcon(g){
   const r = rarOf(g);
-  return `<span class="recipe-icon-wrapper" data-id="${g.id}"><img class="recipe-icon" src="${icon(g.id)}" loading="lazy">${r?`<span class="recipe-rarity">${esc(r)}</span>`:''}</span>`;
+  const c = catOf(g);
+  return `<span class="recipe-icon-wrapper" data-id="${g.id}"><img class="recipe-icon" src="${icon(g.id)}" loading="lazy">${r?`<span class="recipe-rarity">${esc(r)}</span>`:''}${c!=='泛用'&&catImg(c)?`<img class="recipe-category" src="${catImg(c)}" alt="">`:''}</span>`;
 }
 function renderRecipes(){
   $('app').innerHTML = `<div class="recipe-page"><div class="recipe-list">${S.recipes.map(r=>{
