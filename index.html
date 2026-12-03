@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -115,6 +115,9 @@ body{margin:0}
 #hoverPanel .recipe-icon-wrapper .recipe-category{width:14px;height:14px}
 #hoverPanel .recipe-icon-wrapper .recipe-rarity{font-size:11px !important}
 #hoverPanel .recipe-panel__pack-img{width:48px;height:48px}
+/* 手机详情里那行「所属卡包」（只写包名，不加标题、不配图） */
+.modal-packs{font-size:12.5px;color:#9fb3c8;margin-top:3px;letter-spacing:.2px}
+@media (min-width:769px){.modal-packs{display:none}}
 .selected-item__remove{z-index:3;opacity:0;transition:opacity .15s;pointer-events:none}
 .selected-item:hover .selected-item__remove{opacity:1;pointer-events:auto}
 .selected-item .gift-card{pointer-events:auto}
@@ -223,7 +226,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v50';
-const PAGE_VER = '28b';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28c';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -501,7 +504,7 @@ function openGift(id, grade){
     <div class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">×</div>
     <div class="modal-header">
       <img class="modal-icon" src="${icon(g.id)}" onerror="this.style.display='none'">
-      <div><div class="modal-name">${esc(g.name)}</div><div class="modal-category">${esc(cat)}${r?' · '+esc(r):''}</div></div>
+      <div><div class="modal-name">${esc(g.name)}</div><div class="modal-category">${esc(cat)}${r?' · '+esc(r):''}</div>${(window.matchMedia('(max-width:768px)').matches && pk.length)?`<div class="modal-packs">${pk.map(esc).join('/')}</div>`:''}</div>
       ${catImg(cat)?`<img class="modal-category-icon" src="${catImg(cat)}">`:''}
     </div>
     <div class="modal-controls">
@@ -704,11 +707,19 @@ function renderRecipes(){
       <div class="recipe-result">${recipeIcon(res)}<span class="recipe-gift-name">${esc(res.name)}</span></div>
     </div>`;
   }).join('')}</div></div>`;
+  const desktop = window.matchMedia('(min-width:769px)').matches;   /* 手机没有 hover，别绑 */
   $('app').querySelectorAll('.recipe-icon-wrapper[data-id]').forEach(el=>{
     el.onclick = () => openGift(el.dataset.id);
     el.oncontextmenu = ev => { ev.preventDefault(); openCtx(el.dataset.id, ev.clientX, ev.clientY); };
-    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} };   // 合成页也要 DI 的悬停音
+    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} if(desktop){ keepHover(); showHover(el.dataset.id); } };
+    if(desktop) el.onmouseleave = () => hideHoverSoon();
   });
+  const hp = $('hoverPanel');
+  if(desktop && hp && !hp.dataset.recHoverBound){
+    hp.dataset.recHoverBound = '1';
+    hp.addEventListener('mouseenter', keepHover);
+    hp.addEventListener('mouseleave', hideHoverSoon);
+  }
 }
 
 /* ---------- 规划 ---------- */
