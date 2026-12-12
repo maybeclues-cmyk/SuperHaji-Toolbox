@@ -165,8 +165,10 @@ function describe(text){
 }
 const $ = id => document.getElementById(id);
 
-/* 用户数据全部来自 data/user_data.json（仓库里那份）；页面不读也不写 localStorage。
-   要改数据就改文件——这是唯一入口。 */
+/* 数据装载三件事：
+   ① 用户数据（等级/分类/复刻标签/饰品-卡包映射）只从 data/user_data.json 来，页面不写回；
+   ② 楼层规划勾了哪些饰品是个人偏好，单独存在 localStorage；
+   ③ 别的一切（图鉴、卡包、合成表）都是只读 json。 */
 function loadUser(){
   const u = S.userData || {};
   S.user.rarities = u.giftRarities || {};
@@ -184,10 +186,28 @@ function loadUser(){
 function savePlanSel(){
   try { localStorage.setItem('may_plan_sel', JSON.stringify(S.sel)); } catch(e){}
 }
-function saveUser(){ /* no-op：数据只从文件来 */ }
 const giftById = id => S.gifts.find(g => String(g.id) === String(id));
 const catOf = g => S.user.cats[g.id] || g.category || '泛用';
 const rarOf = g => S.user.rarities[g.id] || g.rarity || '';
+
+/* 一批共用的小零件（三个渲染函数都在用，别各自再抄一遍）：
+   复刻判断 / 饰品挂在哪些包 / 材料小图标 / 「任选 N」那串字 */
+const isRep = g => (S.user.labels[g.id] || '') === '复刻';
+const idsOfGift = g => {
+  const v = S.user.packMap[String(g.id)];
+  return Array.isArray(v) ? v.map(String) : (v ? [String(v)] : []);
+};
+function matHtml(mid){
+  const m = giftById(mid);
+  return m ? recipeIcon(m) : `<span class="recipe-panel__gift-name">${esc(mid)}</span>`;
+}
+function pickHtml(rr){
+  const p = rr && rr.pickAny;
+  if (!p || !Array.isArray(p.from) || !p.from.length) return '';
+  const names = p.from.map(id => { const g = giftById(id); return g ? esc(g.name) : String(id); }).join(' / ');
+  return `<span class="recipe-panel__pick">任选 ${p.count||1}：${names}</span>`;
+}
+
 const packsOf = id => {
   /* 这个饰品「自己能拿到」的包 + 「用包里的材料合成出来」的包 */
   const out = [];
@@ -210,23 +230,13 @@ const packsOf = id => {
 
   return out.map(x => { const p = S.packs.find(pp => String(pp.id) === x || pp.name === x); return p ? p.name : x; });
 };
-function giftIdsInPack(packName){
-  const p = S.packs.find(x => x.name === packName);
-  if(!p) return [];
-  const out = [];
-  for (const [gid, val] of Object.entries(S.user.packMap)) {
-    const arr = Array.isArray(val) ? val.map(String) : [String(val)];
-    if (arr.includes(String(p.id))) out.push(gid);
-  }
-  return out;
-}
 
 const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v56';
-const PAGE_VER = '28c';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28d';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -248,7 +258,9 @@ async function boot(){
     const have = new Set(base.map(x=>String(x.id)));
     const extra = (p || []).filter(x=>x && x.id && String(x.id).startsWith('pack_') && !have.has(String(x.id)));
     const all = base.concat(extra);
-    /* 按 preset 的顺序排（她的旧卡包按名字对、新卡包按 id 对） */
+    /* 卡包顺序与显示名都听 preset 的：
+       —— 先按 id 对，对不上再按名字对（旧卡的 id 和现在不一样）；对不上的排最后；
+       —— preset 里改过的名字（比如汉化更新）盖掉旧名。 */
     const ord = new Map(), ordName = new Map();
     (p || []).forEach((x, i) => { ord.set(String(x.id), i); ordName.set(x.name, i); });
     const rank = x => ord.has(String(x.id)) ? ord.get(String(x.id)) : (ordName.has(x.name) ? ordName.get(x.name) : 9999);
@@ -290,8 +302,8 @@ async function boot(){
   S.ready = true;
   route();
 }
-/* ---------- 界面音效（DI=悬停，DUANG=点导航按钮） ---------- */
-/* 音效走 Web Audio —— 和 <audio> 的 BGM 是两个通道，手机上能边放歌边出音效 */
+/* ---------- 界面音效（Web Audio，和 <audio> 的 BGM 分两个通道） ----------
+   DI＝悬停，DUANG＝点导航按钮；文件先下好，第一次点屏幕时统一解码，之后点一下就响。 */
 let actx = null;
 const SFXBUF = {};
 function sfxCtx(){
@@ -462,15 +474,6 @@ function showHover(id){
   const recs = S.recipes.filter(x => String(x.resultId)===String(g.id));
   const usedIn = S.recipes.filter(x => (x.materialIds||[]).some(m=>String(m)===String(g.id)));
   const pk = packsOf(g.id);
-  const entry = (gid,name) => `<span class="recipe-panel__entry"><img class="recipe-panel__gift-icon" src="${icon(gid)}" onerror="this.style.display='none'"><span class="recipe-panel__gift-name">${esc(name)}</span></span>`;
-  const matHtml = mid => { const m=giftById(mid); return m ? recipeIcon(m) : `<span class="recipe-panel__gift-name">${esc(mid)}</span>`; };
-  const pickHtml = rr => {
-    const p = rr && rr.pickAny;
-    if(!p || !Array.isArray(p.from) || !p.from.length) return '';
-    const names = p.from.map(id=>{ const g=giftById(id); return g?esc(g.name):String(id); }).join(' / ');
-    return `<span class="recipe-panel__pick">任选 ${p.count||1}：${names}</span>`;
-  };
-  const isRep = (S.user.labels[g.id]||'')==='复刻';
   const panel = $('hoverPanel');
   if(!recs.length && !usedIn.length && !pk.length){ panel.classList.remove('open'); return; }
   panel.innerHTML = `
@@ -478,7 +481,7 @@ function showHover(id){
     ${(recs.length||usedIn.length)?`<div class="recipe-panel__label">合成方式</div>
     ${recs.map(rr=>{ const pick=pickHtml(rr); return `<div class="recipe-panel__list">${(rr.materialIds||[]).map(matHtml).join('<span class="recipe-panel__plus">+</span>')}${pick?`<span class="recipe-panel__plus">+</span>${pick}`:''}</div>`; }).join('')}
     ${usedIn.map(rr=>{const res=giftById(rr.resultId);return `<div class="recipe-panel__list"><span class="recipe-panel__gift-name">可合成 </span>${res?recipeIcon(res):esc(rr.resultId)}</div>`}).join('')}`:''}
-    ${pk.length?`<div class="recipe-panel__label">所属卡包</div><div class="recipe-panel__packs">${pk.map(n=>{const p=S.packs.find(x=>x.name===n);return `<div class="recipe-panel__pack-item">${p&&p.imageKey?`<img class="recipe-panel__pack-img" src="${coverSrc(p)}" onerror="this.style.display='none'">`:''}<span class="recipe-panel__pack-name">${esc(n)}${isRep?' 复刻':''}</span></div>`}).join('')}</div>`:''}`;
+    ${pk.length?`<div class="recipe-panel__label">所属卡包</div><div class="recipe-panel__packs">${pk.map(n=>{const p=S.packs.find(x=>x.name===n);return `<div class="recipe-panel__pack-item">${p&&p.imageKey?`<img class="recipe-panel__pack-img" src="${coverSrc(p)}" onerror="this.style.display='none'">`:''}<span class="recipe-panel__pack-name">${esc(n)}${isRep(g)?' 复刻':''}</span></div>`}).join('')}</div>`:''}`;
   panel.classList.add('open');
 }
 
@@ -490,15 +493,6 @@ function openGift(id, grade){
   const cur = (grade && d[grade]) ? grade : 'base';
   const recs = S.recipes.filter(x=>String(x.resultId)===String(g.id));
   const usedIn = S.recipes.filter(x=>(x.materialIds||[]).some(m=>String(m)===String(g.id)));
-  const entry = (gid,name) => `<span class="recipe-panel__entry"><img class="recipe-panel__gift-icon" src="${icon(gid)}" onerror="this.style.display='none'"><span class="recipe-panel__gift-name">${esc(name)}</span></span>`;
-  const matHtml = mid => { const m=giftById(mid); return m ? recipeIcon(m) : `<span class="recipe-panel__gift-name">${esc(mid)}</span>`; };
-  const pickHtml = rr => {
-    const p = rr && rr.pickAny;
-    if(!p || !Array.isArray(p.from) || !p.from.length) return '';
-    const names = p.from.map(id=>{ const g=giftById(id); return g?esc(g.name):String(id); }).join(' / ');
-    return `<span class="recipe-panel__pick">任选 ${p.count||1}：${names}</span>`;
-  };
-  const isRep = (S.user.labels[g.id]||'')==='复刻';
   const gradeBtns = [['base','-'],['plus','+'],['double_plus','++']].filter(([k])=>d[k]);
   $('modalBody').innerHTML = `
     <div class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">×</div>
@@ -577,10 +571,8 @@ function renderPacks(){
     if (!listEl) return;
     listEl.innerHTML = packListHtml();
     bindPackItems();
-    fillCovers(listEl);
-  };
+    };
   bindPackItems();
-  fillCovers($('app'));
   const det=$('packDetail'); if(det) bindCards(det);
 }
 
@@ -667,12 +659,10 @@ function packHtml(p){
   return `<div class="pack-item${on}" data-id="${esc(p.id)}" data-name="${esc(p.name)}"><div class="pack-item__cover">${cover}</div><div class="pack-item__name">${esc(p.name)}</div></div>`;
 }
 function packDetailHtml(p){
-  const idsOf = g => { const v=S.user.packMap[String(g.id)]; return Array.isArray(v)?v.map(String):(v?[String(v)]:[]); };
-  const G = S.gifts.filter(g=>idsOf(g).includes(String(p.id)));
+  /* 直接挂在这个包上的饰品 → V(常规) / F(包里材料能合成的) / H(复刻) */
+  const G = S.gifts.filter(g => idsOfGift(g).includes(String(p.id)));
   const inPack = new Set(G.map(g=>String(g.id)));
-  /* 卡包里有材料 → 它合成出来的东西显示在右边（不管结果是不是本包的） */
   const synth = new Set(S.recipes.filter(r=>(r.materialIds||[]).some(m=>inPack.has(String(m)))).map(r=>String(r.resultId)));
-  const isRep = g => (S.user.labels[g.id]||'')==='复刻';
   const V = G.filter(g=>!synth.has(String(g.id)) && !isRep(g));
   const outF = S.gifts.filter(g=>synth.has(String(g.id)) && !inPack.has(String(g.id)) && !isRep(g));
   const F = G.filter(g=>synth.has(String(g.id)) && !isRep(g)).concat(outF);
@@ -741,11 +731,9 @@ const cellStart = (p,i) => packHasRow(p,FLOOR_ROWS[i]) && !(i>0 && packHasRow(p,
 function cellSpan(p,i){ let n=1; while(i+n<FLOOR_ROWS.length && packHasRow(p,FLOOR_ROWS[i+n])) n++; return n; }
 function cellCovered(p,i){ for(let j=i-1;j>=0;j--){ if(cellStart(p,j)) return j + cellSpan(p,j) > i; } return false; }
 function groups4(packId){
-  const idsOf = g => { const v=S.user.packMap[String(g.id)]; return Array.isArray(v)?v.map(String):(v?[String(v)]:[]); };
-  const G = S.gifts.filter(g=>idsOf(g).includes(String(packId)));
+  const G = S.gifts.filter(g => idsOfGift(g).includes(String(packId)));
   const inPack = new Set(G.map(g=>String(g.id)));
   const synth = new Set(S.recipes.filter(r=>(r.materialIds||[]).some(m=>inPack.has(String(m)))).map(r=>String(r.resultId)));
-  const isRep = g => (S.user.labels[g.id]||'')==='复刻';
   const outF = S.gifts.filter(g=>synth.has(String(g.id)) && !inPack.has(String(g.id)) && !isRep(g));
   return {
     G,
@@ -907,33 +895,6 @@ function renderPlan(){
     el.onclick = ev => { ev.stopPropagation(); S.planPick = (String(S.planPick)===String(el.dataset.pack)) ? null : el.dataset.pack; refreshFloorDetail(); };
   });
 }
-
-/* ---------- 卡包封面（IndexedDB 里的用户图） ---------- */
-function openImgDb(){
-  return new Promise((res, rej) => {
-    const req = indexedDB.open('egogift', 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains('cardpack_images')) db.createObjectStore('cardpack_images');
-    };
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
-}
-function getCover(name){
-  return new Promise(async (res) => {
-    try{
-      const db = await openImgDb();
-      const tx = db.transaction('cardpack_images', 'readonly');
-      const r = tx.objectStore('cardpack_images').get('cardpack_img_' + name);
-      r.onsuccess = () => { db.close(); res(r.result || null); };
-      r.onerror = () => { db.close(); res(null); };
-    }catch(e){ res(null); }
-  });
-}
-/* 封面已经随仓库发（card_pack/*.webp），src 在 packHtml 里就写好了。
-   旧版这里要逐个去 IndexedDB 捞（77 次开关库、还是串行 await），手机上会卡成幻灯片 —— 现在是空操作。 */
-async function fillCovers(root){ return; }
 
 /* ---------- BGM ---------- */
 let audio=null, cur='', muted=false;
