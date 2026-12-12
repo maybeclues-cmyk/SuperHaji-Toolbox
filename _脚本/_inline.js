@@ -5,14 +5,17 @@ const S = {gifts:[],packs:[],recipes:[],user:{rarities:{},cats:{},labels:{},pack
 const icon = id => 'EgoGiftIcon/' + id + '.webp';
 const catImg = c => CAT_ICON[c] ? 'Buf/' + CAT_ICON[c] + '.webp' : '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-/* [状态] → 图标 + 中文名；点一下弹说明（说明从零协汉化的 Bufs 来） */
+/* [状态] → 图标 + 中文名；点一下弹说明（说明从零协汉化的 Bufs 来）
+   空行：原文是「\n\n」，直接 pre-wrap 会空出比一行还高的一条；
+   这里按段落切开，段落之间塞一个定高的空档，高度好调。 */
 function describe(text){
   if (!text) return '';
   const clean = String(text).replace(/<\/?noparse>/g, '').replace(/<style[^>]*>/g, '').replace(/<\/style>/g, '');
-  return esc(clean).replace(/\[([A-Za-z0-9_]+)\]/g, (m, key) => {
+  const fmt = s => esc(s).replace(/\[([A-Za-z0-9_]+)\]/g, (m, key) => {
     const cn = (S.status && S.status[key]) || key;
     return `<span class="status-chip" data-buf="${esc(key)}"><img class="status-icon" src="Buf/${encodeURIComponent(key)}.webp" onerror="this.style.display='none'"><span class="status-name">${esc(cn)}</span></span>`;
   });
+  return clean.split(/\n{2,}/).map(part => fmt(part).replace(/\n/g, '<br>')).join('<span class="desc-gap"></span>');
 }
 const $ = id => document.getElementById(id);
 
@@ -118,8 +121,8 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v60';
-const PAGE_VER = '28f';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v62';
+const PAGE_VER = '28h';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){

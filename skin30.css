@@ -73,3 +73,9 @@
     font-size: 16.5px;
   }
 }
+
+/* 描述里的空行：按段落切开，段落之间用这个定高空档（原来 pre-wrap 空行比一行还高） */
+.desc-gap {
+  display: block;
+  height: 1em;
+}
