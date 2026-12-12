@@ -1517,6 +1517,13 @@
    ]
   },
   {
+   "id": "cc45de91-a6af-4e1e-b4e5-65b9a6319d93",
+   "name": "破竹之势",
+   "imageKey": "Rupture_hard",
+   "floors": [],
+   "gifts": []
+  },
+  {
    "id": "3d52de20-af3d-4082-8978-40eb0fba5644",
    "name": "沉沦泛滥",
    "imageKey": "user_3d52de20.png",
@@ -1808,13 +1815,6 @@
    "id": "8c5acb22-5da2-4720-ac8a-6e958a1d5934",
    "name": "黑色消费者",
    "imageKey": "IntruderSisyphe_Extreme",
-   "floors": [],
-   "gifts": []
-  },
-  {
-   "id": "cc45de91-a6af-4e1e-b4e5-65b9a6319d93",
-   "name": "破竹之势",
-   "imageKey": "Rupture_hard",
    "floors": [],
    "gifts": []
   }
