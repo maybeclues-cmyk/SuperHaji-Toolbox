@@ -1764,6 +1764,13 @@
    ]
   },
   {
+   "id": "8c5acb22-5da2-4720-ac8a-6e958a1d5934",
+   "name": "黑色消费者",
+   "imageKey": "IntruderSisyphe_Extreme",
+   "floors": [],
+   "gifts": []
+  },
+  {
    "id": "1ae13dec-8e51-4c40-bc2a-a59ea795ff71",
    "name": "即刻处刑时间",
    "imageKey": "user_1ae13dec.png",
@@ -1810,13 +1817,6 @@
     14,
     15
    ]
-  },
-  {
-   "id": "8c5acb22-5da2-4720-ac8a-6e958a1d5934",
-   "name": "黑色消费者",
-   "imageKey": "IntruderSisyphe_Extreme",
-   "floors": [],
-   "gifts": []
   }
  ],
  "giftCardPackMap": {
