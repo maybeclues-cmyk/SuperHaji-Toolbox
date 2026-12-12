@@ -1,0 +1,67 @@
+/* ============================================================
+   skin29.css —— 两侧那条发光金属：钉在屏幕边上，不跟着内容滚
+
+   为什么要这一层：
+   金属条原来是面板的 border-left/right（skin15），面板有多高它就多长，
+   往下滚的时候整条跟着内容一起走，看着像"金属被拖着跑"。
+   这里把面板的左右边框撤掉，改成两条 position:fixed 的竖条，
+   钉在视口左右边缘，内容在它们后面滚。
+
+   —— 左条挂 html::before，右条挂 html::after
+     （body 的两个伪元素已经被金线/眼睛水印占了，别抢）
+   ============================================================ */
+
+/* 1. 面板不再自带左右金属边（留 1px 暗线收边） */
+.compendium,.card-pack-page,.recipe-page,.planning-page{
+  border-left:1px solid rgba(43,53,70,.55) !important;
+  border-right:1px solid rgba(43,53,70,.55) !important;
+  border-image:none !important;
+  padding-left:18px !important;
+  padding-right:18px !important;
+}
+
+/* 2. 两条固定的金属竖条 */
+html::before,
+html::after{
+  content:"";
+  position:fixed;
+  top:0;
+  bottom:0;
+  width:7px;
+  pointer-events:none;
+  z-index:1090;
+  background:linear-gradient(180deg,
+      #06080b 0%,
+      #14171c 8%,
+      #2e343c 13%,
+      #4a525c 15%,
+      #232830 19%,
+      #0c0f13 26%,
+      #06080b 34%,
+      #171b21 46%,
+      #343a44 51%,
+      #525a66 53%,
+      #252a31 57%,
+      #0d1014 64%,
+      #06080b 72%,
+      #14171c 82%,
+      #2e343c 87%,
+      #4a525c 89%,
+      #232830 93%,
+      #0c0f13 97%,
+      #06080b 100%);
+  box-shadow:
+    0 0 10px rgba(120,180,235,.22),
+    inset 0 0 2px rgba(190,225,255,.30);
+}
+
+html::before{ left:0; }
+html::after{ right:0; }
+
+/* 3. 手机上没有金属边（skin18 本来就收掉了），这里也别留 */
+@media (max-width: 768px){
+  html::before,
+  html::after{
+    display:none !important;
+  }
+}
