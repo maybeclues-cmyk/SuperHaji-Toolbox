@@ -1,30 +1,27 @@
 /* 状态说明气泡：点饰品描述里的状态名弹出来。
-   半透明黑底，外面两圈线（内圈贴边、外圈退开 4px）——照她给的那张图的样式。 */
+   照游戏里那张图：图标 + 大字状态名靠左，说明紧跟着排下来；
+   外面两圈细线（内圈贴边、外圈只退开 2px），整体字大一些。
+   注意：悬停在状态名上**不做任何高亮**——游戏里也不会亮。 */
 
 .status-chip {
   cursor: pointer;
-  border-radius: 3px;
-  transition: background .12s;
-}
-
-.status-chip:hover {
-  background: rgba(201, 162, 39, .16);
 }
 
 .buf-tip {
   position: fixed;
   z-index: 9000;
-  max-width: min(440px, 80vw);
-  padding: 12px 16px 14px;
-  background: rgba(10, 8, 6, .9);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  color: #f2e8d4;
-  font-size: 13px;
-  line-height: 1.6;
+  max-width: min(520px, 86vw);
+  padding: 14px 18px 16px;
+  background: rgba(8, 7, 6, .92);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  color: #f3e9d2;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: left;
   border: 1px solid rgba(201, 162, 39, .85);
-  outline: 1px solid rgba(201, 162, 39, .55);
-  outline-offset: 5px;
+  outline: 1px solid rgba(201, 162, 39, .5);
+  outline-offset: 2px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
   opacity: 0;
   transform: translateY(4px);
@@ -40,24 +37,26 @@
 .buf-tip__head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid rgba(201, 162, 39, .28);
-  color: var(--gold-hi, #f0d06a);
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0 0 6px;
+  color: #f6e7b6;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 18px;
+  letter-spacing: .02em;
 }
 
 .buf-tip__head img {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
+  flex: 0 0 auto;
 }
 
 .buf-tip__body {
   white-space: pre-wrap;
   word-break: break-word;
+  text-align: left;
 }
 
 .buf-tip__empty {
@@ -66,7 +65,11 @@
 
 @media (max-width: 768px) {
   .buf-tip {
-    max-width: 88vw;
-    font-size: 12.5px;
+    max-width: 90vw;
+    font-size: 14px;
+  }
+
+  .buf-tip__head {
+    font-size: 16.5px;
   }
 }
