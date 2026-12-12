@@ -621,7 +621,7 @@
  {
   "id": "2f32d905-66ea-458e-902b-9cad9352497d",
   "name": "切磋琢春",
-  "imageKey": "Canto_XiChunMaker",
+  "imageKey": "Canto_XiChunMaker_BokGak",
   "floors": [
    5,
    6,
@@ -968,7 +968,7 @@
  {
   "id": "660664c0-b455-4adc-93c4-ac260ec49be8",
   "name": "虚张声势的傲慢",
-  "imageKey": "user_660664c0.png",
+  "imageKey": "Indigo_normal",
   "floors": [
    5,
    6,
@@ -984,7 +984,7 @@
  {
   "id": "5bf73d84-cc74-4977-b799-eb455a002c64",
   "name": "自以为是的傲慢",
-  "imageKey": "user_5bf73d84.png",
+  "imageKey": "Indigo_hard",
   "floors": [
    5,
    6,
@@ -1337,5 +1337,47 @@
   "gifts": [
    9830
   ]
+ },
+ {
+  "id": "1220f967-8a7b-4f37-a316-d0b5a7758c10",
+  "name": "6号线 - 染污",
+  "imageKey": "RailwayDungeon6_1_Extreme",
+  "floors": [],
+  "gifts": []
+ },
+ {
+  "id": "644a60a2-ee1b-4879-b00a-36cc5471cd26",
+  "name": "6号线 - 回想",
+  "imageKey": "RailwayDungeon6_2_Extreme",
+  "floors": [],
+  "gifts": []
+ },
+ {
+  "id": "ee4d7b13-51d7-49ac-b652-1434f1fcce7c",
+  "name": "6号线 - 爱憎",
+  "imageKey": "RailwayDungeon6_3_Extreme",
+  "floors": [],
+  "gifts": []
+ },
+ {
+  "id": "9b093247-52f7-462a-8726-9785c15b5ec0",
+  "name": "2号线 - 终点站",
+  "imageKey": "RailwayDungeon2_Extreme",
+  "floors": [],
+  "gifts": []
+ },
+ {
+  "id": "a5942494-d568-4f00-8718-7478a9e8c3c1",
+  "name": "黑色消费者",
+  "imageKey": "IntruderSisyphe_Extreme",
+  "floors": [],
+  "gifts": []
+ },
+ {
+  "id": "98446179-6e26-4b81-8a77-4b048c55df23",
+  "name": "破竹之势",
+  "imageKey": "Rupture_hard",
+  "floors": [],
+  "gifts": []
  }
 ]
