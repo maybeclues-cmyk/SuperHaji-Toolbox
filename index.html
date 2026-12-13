@@ -155,7 +155,9 @@ const CAT_ICON = {烧伤:'Combustion',流血:'Laceration',震颤:'Vibration',破
 const RARITIES = ['EX','V','IV','III','II','I'];
 const S = {gifts:[],packs:[],recipes:[],user:{rarities:{},cats:{},labels:{},packMap:{}},sel:[],cat:'烧伤',q:'',page:'gifts',packOpen:null};
 const icon = id => 'EgoGiftIcon/' + id + '.webp';
-const catImg = c => CAT_ICON[c] ? 'Buf/' + CAT_ICON[c] + '.webp' : '';
+/* 状态图标带 ?v=DATA_VER：换图后路径就变，不会被浏览器里旧的 404 挡住 */
+const bufSrc = k => 'Buf/' + encodeURIComponent(k) + '.webp?v=' + DATA_VER;
+const catImg = c => CAT_ICON[c] ? 'Buf/' + CAT_ICON[c] + '.webp?v=' + DATA_VER : '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 /* [状态] → 图标 + 中文名；点一下弹说明（说明从零协汉化的 Bufs 来）
    空行：原文是「\n\n」，直接 pre-wrap 会空出比一行还高的一条；
@@ -165,7 +167,7 @@ function describe(text){
   const clean = String(text).replace(/<\/?noparse>/g, '').replace(/<style[^>]*>/g, '').replace(/<\/style>/g, '');
   const fmt = s => esc(s).replace(/\[([A-Za-z0-9_]+)\]/g, (m, key) => {
     const cn = (S.status && S.status[key]) || key;
-    return `<span class="status-chip" data-buf="${esc(key)}"><img class="status-icon" src="Buf/${encodeURIComponent(key)}.webp" onerror="this.style.display='none'"><span class="status-name">${esc(cn)}</span></span>`;
+    return `<span class="status-chip" data-buf="${esc(key)}"><img class="status-icon" src="${bufSrc(key)}" onerror="this.style.display='none'"><span class="status-name">${esc(cn)}</span></span>`;
   });
   return clean.split(/\n{2,}/).map(part => fmt(part).replace(/\n/g, '<br>')).join('<span class="desc-gap"></span>');
 }
@@ -177,7 +179,7 @@ function showBufTip(chip){
   const key = chip.dataset.buf || '';
   const cn = (S.status && S.status[key]) || key;
   const desc = (S.statusDesc && S.statusDesc[key]) || '';
-  el.innerHTML = `<div class="buf-tip__head"><img src="Buf/${encodeURIComponent(key)}.webp" onerror="this.style.display='none'">${esc(cn)}</div>`
+  el.innerHTML = `<div class="buf-tip__head"><img src="${bufSrc(key)}" onerror="this.style.display='none'">${esc(cn)}</div>`
     + `<div class="buf-tip__body">${desc ? esc(desc) : '<span class="buf-tip__empty">汉化里没有这一条的说明</span>'}</div>`;
   el.style.left = '0px'; el.style.top = '0px';
   el.classList.add('open');
@@ -273,7 +275,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v67';
+const DATA_VER = 'v68';
 const PAGE_VER = '28h';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
