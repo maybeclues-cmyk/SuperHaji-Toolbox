@@ -90,7 +90,9 @@ body{margin:0}
 .pack-events__opt{color:#9c8a72}
 .pack-events__arrow{color:#6f5c44}
 .pack-events__gifts{display:inline-flex;flex-wrap:wrap;gap:10px}
-.pack-events__gift{display:inline-flex;align-items:center;gap:4px}
+.pack-events__gift{display:inline-flex;align-items:center;gap:4px;padding:2px 5px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.pack-events__gift:hover{background:#3a2a1b;color:#f0dfbd}
+.pack-events__gift:focus-visible{outline:2px solid #c9a35a;outline-offset:1px}
 .pack-events__gift img{width:30px;height:30px;border-radius:4px}.pack-events__slash{color:#6f5c44;margin:0 4px;font-size:13px}
 .recipe-pick{display:inline-flex;align-items:center;gap:3px;border:1px dashed #6f5c44;border-radius:8px;padding:3px 7px;margin:0 4px}
 .recipe-pick__icon{width:28px;height:28px;border-radius:4px;opacity:.95}
@@ -276,7 +278,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v69';
-const PAGE_VER = '28h';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28i';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -502,6 +504,15 @@ function bindCards(root){
     el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} keepHover(); showHover(id); };
     el.onmouseleave = () => hideHoverSoon();
   });
+  /* 事件结果里的饰品也能直接点开同一张详情；整行不绑，免得一行多个饰品时点不准 */
+  root.querySelectorAll('.pack-events__gift[data-gift-id]').forEach(el=>{
+    const id = el.dataset.giftId;
+    el.onclick = ev => {
+      ev.stopPropagation();
+      try { triggerGiftBgm(giftById(id)); } catch(e) {}
+      openGift(id);
+    };
+  });
   const panel = $('hoverPanel');
   if(panel && !panel.dataset.hoverBound){
     panel.dataset.hoverBound = '1';
@@ -644,7 +655,7 @@ function coverSrc(p){
 }
 function giftChip(g){
   if (!g) return '';
-  return `<span class="pack-events__gift"><img src="${icon(g.id)}" loading="lazy" onerror="this.style.display='none'"><span>${esc(g.name)}</span></span>`;
+  return `<button type="button" class="pack-events__gift" data-gift-id="${esc(g.id)}" title="查看「${esc(g.name)}」详情"><img src="${icon(g.id)}" loading="lazy" onerror="this.style.display='none'"><span>${esc(g.name)}</span></button>`;
 }
 function eventVisible(n){
   const kids = n.children || [];
