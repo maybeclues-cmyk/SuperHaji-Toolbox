@@ -280,7 +280,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v72';
-const PAGE_VER = '28l';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28m';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -924,12 +924,31 @@ function renderPlan(){
 
   /* 导出方案：{ version, name, gifts:[id...] } */
   const pe = $('planExport');
-  if(pe) pe.onclick = () => {
+  if(pe) pe.onclick = async () => {
     const data = { version: 1, name: 'E.G.O 楼层方案', gifts: S.sel.slice() };
+    const text = JSON.stringify(data, null, 1);
+    const blob = new Blob([text], {type:'application/json'});
+    /* 优先用浏览器支持的系统「另存为」框，自己选文件夹和文件名；不支持或打不开再退回下载 */
+    if(typeof window.showSaveFilePicker === 'function'){
+      try {
+        const h = await window.showSaveFilePicker({
+          suggestedName: 'egogift-plan.json',
+          types: [{ description: 'E.G.O 楼层方案 (JSON)', accept: {'application/json': ['.json']} }]
+        });
+        const w = await h.createWritable();
+        await w.write(blob);
+        await w.close();
+        return;
+      } catch(e){
+        if(e && e.name === 'AbortError') return;
+      }
+    }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type:'application/json'}));
+    const url = URL.createObjectURL(blob);
+    a.href = url;
     a.download = 'egogift-plan.json';
     document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   /* 导入方案 */
   const pi = $('planImport'), pf = $('planFile');
