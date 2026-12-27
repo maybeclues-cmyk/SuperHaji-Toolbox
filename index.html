@@ -280,7 +280,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v72';
-const PAGE_VER = '28m';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28n';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -861,6 +861,8 @@ function floorDetailHtml(){
   const id = S.planPick || S.planHover;
   const p = id ? packById(id) : null;
   if(!p) return '';
+  /* 只显示仍挂在当前方案里的包；删光/清除全部后旧 planPick 不再露出「XX 的饰品」 */
+  if(!selectedPacks().some(x => String(x.id) === String(p.id))) return '';
   const g = groups4(p.id);
   const sep = '<div class="floor-detail__separator"></div>';
   const row = a => a.map(cardHtml).join('');
@@ -917,10 +919,11 @@ function renderPlan(){
   document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=ev=>{
     ev.stopPropagation();
     S.sel = S.sel.filter(x=>x!==String(b.dataset.remove));
+    if(!S.sel.length){ S.planPick = null; S.planHover = null; }
     savePlanSel(); renderPlan();
   });
   const ca=$('clearAll');
-  if(ca) ca.onclick=()=>{ if(confirm('确定清除所有已选中饰品？')){ S.sel=[]; savePlanSel(); renderPlan(); } };
+  if(ca) ca.onclick=()=>{ if(confirm('确定清除所有已选中饰品？')){ S.sel=[]; S.planPick=null; S.planHover=null; savePlanSel(); renderPlan(); } };
 
   /* 导出方案：{ version, name, gifts:[id...] } */
   const pe = $('planExport');
