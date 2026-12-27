@@ -1830,28 +1830,52 @@
    "id": "fa41715e-0cc9-475f-8c0f-f677377e5a10",
    "name": "蜘蛛巢：拇指",
    "imageKey": "Thumb_Extreme",
-   "floors": [],
+   "floors": [
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
    "gifts": []
   },
   {
    "id": "ca58b27d-ce63-4225-8611-2ca349aa7edd",
    "name": "蜘蛛巢：食指",
    "imageKey": "Index_Extreme",
-   "floors": [],
+   "floors": [
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
    "gifts": []
   },
   {
    "id": "a40ff2c0-de0d-4d23-99ac-38431627f109",
    "name": "蜘蛛巢：中指",
    "imageKey": "Middle_Extreme",
-   "floors": [],
+   "floors": [
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
    "gifts": []
   },
   {
    "id": "0278b23c-12b1-4a31-ba9b-2597497d89cf",
    "name": "蜘蛛巢：环指",
    "imageKey": "Ring_Extreme",
-   "floors": [],
+   "floors": [
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
    "gifts": []
   }
  ],
