@@ -129,19 +129,70 @@ body{margin:0}
 .selected-item .gift-card{pointer-events:auto}
 .filter-btn__icon{width:14px;height:14px;vertical-align:-2px;margin-right:4px;border-radius:50%}
 .filter-btn[data-cat="全部"]{margin-left:14px}
-/* 楼层规划：桌面预设 + 导入/预设预览框 */
-.plan-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px}
-.plan-presets__label{color:#d8c39c;font-size:13px;margin-right:2px}
-.plan-presets .plan-btn{font-size:12px;padding:4px 11px}
-.plan-preview-overlay{display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:20px;background:rgba(2,4,8,.82);backdrop-filter:blur(4px)}
+/* 楼层规划：工具栏、桌面预设、导入/预设预览框（冷色，对齐页面主题） */
+.plan-head{flex-wrap:wrap;align-items:center;gap:8px 12px !important}
+.plan-actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.plan-btn--primary{
+  padding:7px 15px !important;border-radius:3px !important;font-size:13px !important;font-weight:700;letter-spacing:.3px;
+  color:#dff4ff !important;background:linear-gradient(180deg,#1c4a66,#0a2030) !important;border:1px solid #4a9ac4 !important;
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+  box-shadow:0 0 14px rgba(90,168,230,.22),inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.plan-btn--primary:hover{background:linear-gradient(180deg,#286a8f,#0f3147) !important;border-color:#8fd0ff !important;color:#fff !important;box-shadow:0 0 18px rgba(90,168,230,.5),inset 0 1px 0 rgba(255,255,255,.18) !important}
+.plan-btn--minor{
+  padding:4px 11px !important;border-radius:999px !important;font-size:11.5px !important;
+  color:#8fb7c9 !important;border:1px solid #254152 !important;background:rgba(7,14,21,.75) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+.plan-btn--minor:hover{color:#c9ecff !important;border-color:#4a8fb0 !important;background:rgba(18,43,58,.9) !important;box-shadow:0 0 10px rgba(90,168,230,.4) !important}
+.plan-btn--danger{
+  padding:3px 10px !important;border-radius:6px !important;font-size:11px !important;
+  color:#c97c7c !important;border:1px solid rgba(170,70,70,.38) !important;background:rgba(30,10,10,.35) !important;box-shadow:none !important;
+}
+.plan-btn--danger:hover{color:#ff9c9c !important;border-color:#a54848 !important;background:rgba(60,18,18,.55) !important;box-shadow:0 0 10px rgba(232,112,112,.3) !important}
+.plan-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;padding-top:10px;border-top:1px dashed rgba(90,168,230,.14)}
+.plan-presets__label{color:#6f8599;font-size:11px;letter-spacing:.18em;margin-right:2px}
+.plan-presets__list{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.plan-preset{
+  border:1px solid transparent;border-radius:999px;cursor:pointer;padding:3px 11px !important;font-size:11.5px !important;line-height:1.5;
+  font-family:LimbusFont,sans-serif;transition:all .15s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.plan-preset:hover{transform:translateY(-1px);filter:brightness(1.18)}
+.plan-preset:active{transform:translateY(0)}
+.plan-preset--zz{color:#d9bdff;border-color:#6d47b8;background:linear-gradient(180deg,#2b1a47,#150b26)}
+.plan-preset--zz:hover{box-shadow:0 0 12px rgba(160,100,255,.45)}
+.plan-preset--sz{color:#ffe08a;border-color:#b87a24;background:linear-gradient(120deg,rgba(245,197,66,.20),rgba(224,72,46,.18) 52%,rgba(224,72,46,.24)),#0b1016;box-shadow:inset 2px 0 0 #f2c744,inset -2px 0 0 #d8452f,inset 0 1px 0 rgba(255,255,255,.06)}
+.plan-preset--sz:hover{box-shadow:inset 2px 0 0 #f2c744,inset -2px 0 0 #d8452f,0 0 12px rgba(230,140,50,.45)}
+.plan-preset--zzc{color:#ffb0a6;border-color:#8b3030;background:linear-gradient(180deg,#2e1013,#150608)}
+.plan-preset--zzc:hover{box-shadow:0 0 12px rgba(225,70,70,.4)}
+.plan-preset--hp{color:#cfd4dc;border-color:#3a3f48;background:linear-gradient(180deg,#111418,#030405);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.plan-preset--hp:hover{box-shadow:0 0 12px rgba(180,190,205,.28)}
+.plan-preset--hy{color:#7df2d9;border-color:#1c8f7b;background:linear-gradient(180deg,#0c2b27,#041513)}
+.plan-preset--hy:hover{box-shadow:0 0 12px rgba(45,224,189,.35)}
+.plan-preset--bm{color:#9ad8ff;border-color:#2a6e9c;background:linear-gradient(180deg,#0f2740,#061320)}
+.plan-preset--bm:hover{box-shadow:0 0 12px rgba(90,168,230,.42)}
+.plan-preset--default{color:#9fd4ea;border-color:#2a5a72;background:linear-gradient(180deg,#0d1a24,#050a0f)}
+.plan-preview-overlay{display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,12,.78);backdrop-filter:blur(4px)}
 .plan-preview-overlay.open{display:flex}
-.plan-preview-box{width:min(620px,100%);max-height:82vh;overflow:auto;background:#17100c;border:1px solid rgba(224,185,106,.5);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.65);padding:16px 18px;color:#e8ddc9;font-family:LimbusFont,sans-serif}
-.plan-preview-box h3{margin:0 0 4px;font-size:18px;color:#f0d9a0}
-.plan-preview-sub{font-size:12px;color:#a8977c;margin-bottom:10px;line-height:1.5}
-.plan-preview-cards{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:rgba(0,0,0,.22);border:1px solid rgba(90,168,230,.14);border-radius:8px;margin-bottom:12px}
+.plan-preview-box{width:min(620px,100%);max-height:82vh;overflow:auto;background:linear-gradient(180deg,#0f1522 0%,#04070c 100%);border:1px solid #3a4a62;outline:1px solid rgba(90,168,230,.32);outline-offset:2px;border-radius:8px;box-shadow:inset 0 0 60px 16px rgba(0,0,0,.78),0 0 24px rgba(90,168,230,.16),0 20px 60px rgba(0,0,0,.9);padding:16px 18px;color:var(--text,#c9d4e4);font-family:LimbusFont,sans-serif}
+.plan-preview-box h3{margin:0 0 4px;font-size:18px;color:#d8ecff;text-shadow:0 0 14px rgba(90,168,230,.35)}
+.plan-preview-sub{font-size:12px;color:#8593a8;margin-bottom:10px;line-height:1.5}
+.plan-preview-cards{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:linear-gradient(180deg,rgba(16,23,35,.9),rgba(5,8,12,.96));border:1px solid #26344a;border-radius:8px;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .plan-preview-cards .gift-card{width:72px;height:72px;cursor:default;pointer-events:none}
-.plan-preview-actions{display:flex;justify-content:flex-end;gap:10px}
-.plan-preview-actions .plan-btn{min-width:74px}
+.plan-preview-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.plan-preview-btn{min-width:76px;padding:5px 16px !important;border-radius:6px !important;font-size:13px !important;font-family:LimbusFont,sans-serif;cursor:pointer;transition:all .15s}
+.plan-preview-btn--ok{background:linear-gradient(180deg,#1b4a67,#0a2234) !important;border:1px solid #4a9bc4 !important;color:#e2f4ff !important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 12px rgba(90,168,230,.22) !important}
+.plan-preview-btn--ok:hover{background:linear-gradient(180deg,#2a6b90,#103349) !important;border-color:#8fd0ff !important;color:#fff !important;box-shadow:0 0 16px rgba(90,168,230,.5) !important}
+.plan-preview-btn--cancel{background:rgba(8,14,20,.6) !important;border:1px solid #31465a !important;color:#9fb1c4 !important;box-shadow:none !important}
+.plan-preview-btn--cancel:hover{border-color:#53718a !important;color:#d8e8f5 !important;background:rgba(16,28,40,.85) !important}
+@media (max-width:768px){
+  .plan-actions{margin-left:0;width:100%;gap:6px}
+  .plan-btn--primary{padding:6px 12px !important;font-size:12px !important}
+  .plan-btn--minor{padding:4px 9px !important;font-size:11px !important}
+  .plan-preset{padding:3px 9px !important;font-size:11px !important}
+  .plan-preview-box{padding:14px}
+  .plan-preview-cards .gift-card{width:64px;height:64px}
+}
 </style>
 </head>
 <body>
@@ -173,6 +224,13 @@ const CAT_ICON = {烧伤:'Combustion',流血:'Laceration',震颤:'Vibration',破
 const RARITIES = ['EX','V','IV','III','II','I'];
 const S = {gifts:[],packs:[],recipes:[],user:{rarities:{},cats:{},labels:{},packMap:{}},sel:[],cat:'烧伤',q:'',page:'gifts',packOpen:null};
 const icon = id => 'EgoGiftIcon/' + id + '.webp';
+/* 楼层规划与预览处处同一把 ID 排序尺：数字按数值升序，非数字退回自然序 */
+const cmpGiftId = (a,b) => {
+  const na = Number(a), nb = Number(b);
+  if(Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+  return String(a).localeCompare(String(b), undefined, { numeric: true });
+};
+const PLAN_PRESET_THEME = {'中指':'zz','烧震':'sz','蜘蛛巢':'zzc','黑派':'hp','鸿园':'hy','保命':'bm'};
 /* 状态图标带 ?v=DATA_VER：换图后路径就变，不会被浏览器里旧的 404 挡住 */
 const bufSrc = k => 'Buf/' + encodeURIComponent(k) + '.webp?v=' + DATA_VER;
 const catImg = c => CAT_ICON[c] ? 'Buf/' + CAT_ICON[c] + '.webp?v=' + DATA_VER : '';
@@ -294,7 +352,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v75';
-const PAGE_VER = '28o';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28p';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -904,7 +962,7 @@ function openPlanPreview({title, ids, mode}){
   const raw = (ids || []).map(String).filter(Boolean);
   const valid = raw.filter(id => giftById(id));
   if(!valid.length){ alert('这个文件／预设里没有认识的饰品。'); return; }
-  const uniq = [...new Set(valid)];
+  const uniq = [...new Set(valid)].sort(cmpGiftId);
   const existing = new Set(S.sel.map(String));
   const dup = mode === 'merge' ? uniq.filter(id => existing.has(id)).length : 0;
   const unknown = raw.length - valid.length;
@@ -921,8 +979,8 @@ function openPlanPreview({title, ids, mode}){
     <div class="plan-preview-sub">${esc(sub.join('；'))}</div>
     <div class="plan-preview-cards">${uniq.map(id => cardHtml(giftById(id))).join('')}</div>
     <div class="plan-preview-actions">
-      <button class="plan-btn" id="planPreviewCancel">取消</button>
-      <button class="plan-btn" id="planPreviewOk">确定</button>
+      <button class="plan-btn plan-preview-btn plan-preview-btn--ok" id="planPreviewOk">确定</button>
+      <button class="plan-btn plan-preview-btn plan-preview-btn--cancel" id="planPreviewCancel">取消</button>
     </div>`;
   $('planPreview').classList.add('open');
   $('planPreviewCancel').onclick = closePlanPreview;
@@ -958,25 +1016,23 @@ function renderPlan(){
   }
   /* 每组内按饰品 ID 升序；四行分组本身不动（照楼层分） */
   for(const gr of groups){
-    gr.gifts.sort((a,b)=>{
-      const na = Number(a.id), nb = Number(b.id);
-      if(Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
-      return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
-    });
+    gr.gifts.sort((a,b) => cmpGiftId(a.id, b.id));
   }
   const packs = selectedPacks();
   $('app').innerHTML = `<div class="planning-page">
     <div class="planning-page__section">
-      <div class="section-header">
+      <div class="section-header plan-head">
         <h3 class="section-title">已选中饰品（${sel.length}）</h3>
-        <button class="plan-btn" id="planExport" title="把当前方案存成文件，发给别人">导出方案</button>
-        <button class="plan-btn" id="planImport" title="读入别人分享的方案文件，替换当前方案">导入方案</button>
+        <div class="plan-actions">
+          <button class="plan-btn plan-btn--primary" id="planMergeImport" title="读入一份方案文件，把里面的饰品加到当前方案里">在现有方案上导入饰品</button>
+          <button class="plan-btn plan-btn--minor" id="planExport" title="把当前方案存成文件，发给别人">导出方案</button>
+          <button class="plan-btn plan-btn--minor" id="planImport" title="读入别人分享的方案文件，替换当前方案">导入方案</button>
+          ${sel.length?`<button class="plan-btn plan-btn--danger" id="clearAll">清除全部</button>`:''}
+        </div>
         <input type="file" id="planFile" accept=".json,application/json" style="display:none">
-        <button class="plan-btn" id="planMergeImport" title="读入一份方案文件，把里面的饰品加到当前方案里">在现有方案上导入饰品</button>
         <input type="file" id="planMergeFile" accept=".json,application/json" style="display:none">
-        ${sel.length?`<button class="clear-all-btn" id="clearAll">清除全部</button>`:''}
       </div>
-      <div class="plan-presets"><span class="plan-presets__label">预设：</span>${(S.planPresets||[]).map((pr,i)=>`<button class="plan-btn plan-preset-btn" data-preset="${i}" title="预览并加入「${esc(pr.name)}」">${esc(pr.name)}</button>`).join('')}</div>
+      <div class="plan-presets"><span class="plan-presets__label">预设</span><div class="plan-presets__list">${(S.planPresets||[]).map((pr,i)=>`<button class="plan-preset plan-preset--${PLAN_PRESET_THEME[pr.name]||'default'}" data-preset="${i}" title="预览并加入「${esc(pr.name)}」">${esc(pr.name)}</button>`).join('')}</div></div>
       ${(groups.filter(g=>g.gifts.length).map(gr=>`<div class="selected-group">${gr.gifts.map(g=>`<div class="selected-item" data-id="${g.id}">${cardHtml(g)}<button class="selected-item__remove" data-remove="${g.id}">×</button></div>`).join('')}</div>`).join('')) || '<div class="selected-list__empty">还没选饰品，去图鉴点卡片「加入规划」</div>'}
     </div>
     <div class="planning-page__section" id="floorSection">
