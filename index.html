@@ -129,6 +129,19 @@ body{margin:0}
 .selected-item .gift-card{pointer-events:auto}
 .filter-btn__icon{width:14px;height:14px;vertical-align:-2px;margin-right:4px;border-radius:50%}
 .filter-btn[data-cat="全部"]{margin-left:14px}
+/* 楼层规划：桌面预设 + 导入/预设预览框 */
+.plan-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px}
+.plan-presets__label{color:#d8c39c;font-size:13px;margin-right:2px}
+.plan-presets .plan-btn{font-size:12px;padding:4px 11px}
+.plan-preview-overlay{display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:20px;background:rgba(2,4,8,.82);backdrop-filter:blur(4px)}
+.plan-preview-overlay.open{display:flex}
+.plan-preview-box{width:min(620px,100%);max-height:82vh;overflow:auto;background:#17100c;border:1px solid rgba(224,185,106,.5);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.65);padding:16px 18px;color:#e8ddc9;font-family:LimbusFont,sans-serif}
+.plan-preview-box h3{margin:0 0 4px;font-size:18px;color:#f0d9a0}
+.plan-preview-sub{font-size:12px;color:#a8977c;margin-bottom:10px;line-height:1.5}
+.plan-preview-cards{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:rgba(0,0,0,.22);border:1px solid rgba(90,168,230,.14);border-radius:8px;margin-bottom:12px}
+.plan-preview-cards .gift-card{width:72px;height:72px;cursor:default;pointer-events:none}
+.plan-preview-actions{display:flex;justify-content:flex-end;gap:10px}
+.plan-preview-actions .plan-btn{min-width:74px}
 </style>
 </head>
 <body>
@@ -150,6 +163,7 @@ body{margin:0}
 
 <div class="modal-overlay" id="modal"><div class="modal-content" id="modalBody"></div></div>
 <div class="pack-modal-overlay" id="packModal"><div class="pack-detail" id="packBody"></div></div>
+<div class="plan-preview-overlay" id="planPreview"><div class="plan-preview-box" id="planPreviewBox"></div></div>
 <div class="recipe-panel" id="hoverPanel"></div>
 <div class="context-menu" id="ctxMenu"></div>
 <div class="buf-tip" id="bufTip"></div>
@@ -279,21 +293,24 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v74';
-const PAGE_VER = '28n';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v75';
+const PAGE_VER = '28o';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
   S.userData = await J('data/user_data.json').catch(()=>({}));
   loadUser();
-  const [g,p,r,st,pe,sd] = await Promise.all([
+  const [g,p,r,st,pe,sd,pl] = await Promise.all([
     J('data/egogift.json'),
     J('data/cardpacks_preset.json'),
     J('data/recipes_preset.json'),
     J('data/status_names.json').catch(()=>({})),
     J('data/pack_events.json').catch(()=>({})),
-    J('data/status_desc.json').catch(()=>({}))
+    J('data/status_desc.json').catch(()=>({})),
+    J('data/plan_presets.json').catch(()=>[])
   ]);
+
+  S.planPresets = Array.isArray(pl) ? pl : [];
   S.statusDesc = sd || {};
   S.packEvents = pe || {};
   S.status = st || {};
@@ -877,6 +894,56 @@ function refreshFloorDetail(){
   box.innerHTML = floorDetailHtml();
   bindCards(box);
 }
+/* 楼层规划：导入／预设的统一预览框。mode='merge' 加到现有方案，'replace' 替换现有方案 */
+function closePlanPreview(){
+  const ov = $('planPreview');
+  if(ov) ov.classList.remove('open');
+  S.planPending = null;
+}
+function openPlanPreview({title, ids, mode}){
+  const raw = (ids || []).map(String).filter(Boolean);
+  const valid = raw.filter(id => giftById(id));
+  if(!valid.length){ alert('这个文件／预设里没有认识的饰品。'); return; }
+  const uniq = [...new Set(valid)];
+  const existing = new Set(S.sel.map(String));
+  const dup = mode === 'merge' ? uniq.filter(id => existing.has(id)).length : 0;
+  const unknown = raw.length - valid.length;
+  S.planPending = { ids: uniq, mode: mode || 'merge' };
+  const sub = [];
+  if(mode === 'replace') sub.push(`将用这 ${uniq.length} 件替换当前方案`);
+  else {
+    sub.push(`将在当前方案上加入下面 ${uniq.length} 件`);
+    if(dup) sub.push(`其中 ${dup} 件已经在方案里了`);
+  }
+  if(unknown) sub.push(`另有 ${unknown} 件在库里找不到，已忽略`);
+  $('planPreviewBox').innerHTML = `
+    <h3>${esc(title)}</h3>
+    <div class="plan-preview-sub">${esc(sub.join('；'))}</div>
+    <div class="plan-preview-cards">${uniq.map(id => cardHtml(giftById(id))).join('')}</div>
+    <div class="plan-preview-actions">
+      <button class="plan-btn" id="planPreviewCancel">取消</button>
+      <button class="plan-btn" id="planPreviewOk">确定</button>
+    </div>`;
+  $('planPreview').classList.add('open');
+  $('planPreviewCancel').onclick = closePlanPreview;
+  $('planPreviewOk').onclick = () => {
+    const cur = S.planPending;
+    if(!cur) return;
+    if(cur.mode === 'replace') S.sel = [...new Set(cur.ids)];
+    else S.sel = [...new Set([...S.sel.map(String), ...cur.ids])];
+    savePlanSel();
+    closePlanPreview();
+    const y = window.scrollY;
+    renderPlan();
+    window.scrollTo(0, y);
+  };
+}
+document.addEventListener('click', e => { if(e.target && e.target.id === 'planPreview') closePlanPreview(); });
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  const ov = $('planPreview');
+  if(ov && ov.classList.contains('open')) closePlanPreview();
+});
 function renderPlan(){
   const sel = S.sel.map(giftById).filter(Boolean);
   const groups = [{key:'other',gifts:[]},{key:'low',gifts:[]},{key:'mid',gifts:[]},{key:'high',gifts:[]}];
@@ -903,10 +970,13 @@ function renderPlan(){
       <div class="section-header">
         <h3 class="section-title">已选中饰品（${sel.length}）</h3>
         <button class="plan-btn" id="planExport" title="把当前方案存成文件，发给别人">导出方案</button>
-        <button class="plan-btn" id="planImport" title="读入别人分享的方案文件">导入方案</button>
+        <button class="plan-btn" id="planImport" title="读入别人分享的方案文件，替换当前方案">导入方案</button>
         <input type="file" id="planFile" accept=".json,application/json" style="display:none">
+        <button class="plan-btn" id="planMergeImport" title="读入一份方案文件，把里面的饰品加到当前方案里">在现有方案上导入饰品</button>
+        <input type="file" id="planMergeFile" accept=".json,application/json" style="display:none">
         ${sel.length?`<button class="clear-all-btn" id="clearAll">清除全部</button>`:''}
       </div>
+      <div class="plan-presets"><span class="plan-presets__label">预设：</span>${(S.planPresets||[]).map((pr,i)=>`<button class="plan-btn plan-preset-btn" data-preset="${i}" title="预览并加入「${esc(pr.name)}」">${esc(pr.name)}</button>`).join('')}</div>
       ${(groups.filter(g=>g.gifts.length).map(gr=>`<div class="selected-group">${gr.gifts.map(g=>`<div class="selected-item" data-id="${g.id}">${cardHtml(g)}<button class="selected-item__remove" data-remove="${g.id}">×</button></div>`).join('')}</div>`).join('')) || '<div class="selected-list__empty">还没选饰品，去图鉴点卡片「加入规划」</div>'}
     </div>
     <div class="planning-page__section" id="floorSection">
@@ -953,7 +1023,7 @@ function renderPlan(){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  /* 导入方案 */
+  /* 导入方案（替换当前方案，先预览再确定） */
   const pi = $('planImport'), pf = $('planFile');
   if(pi && pf){
     pi.onclick = () => pf.click();
@@ -966,19 +1036,38 @@ function renderPlan(){
           const obj = JSON.parse(String(rd.result));
           const arr = Array.isArray(obj) ? obj : (obj.gifts || []);
           const ids = arr.map(x => String(typeof x === 'object' ? (x.id ?? x) : x)).filter(Boolean);
-          const valid = ids.filter(id => giftById(id));
-          if(!valid.length){ alert('这个文件里没有认识的饰品。'); return; }
-          if(valid.length < ids.length){
-            if(!confirm(`文件里 ${ids.length} 件，其中 ${ids.length - valid.length} 件在库里找不到，只导入认得的那 ${valid.length} 件？`)) return;
-          }
-          S.sel = [...new Set(valid)];
-          savePlanSel(); renderPlan();
+          openPlanPreview({title:'导入方案（替换现有方案）', ids, mode:'replace'});
         } catch(e){ alert('读不懂这个文件。'); }
       };
       rd.readAsText(f);
       pf.value = '';
     };
   }
+  /* 在现有方案上导入饰品（合并，先预览再确定） */
+  const pmi = $('planMergeImport'), pmf = $('planMergeFile');
+  if(pmi && pmf){
+    pmi.onclick = () => pmf.click();
+    pmf.onchange = () => {
+      const f = pmf.files && pmf.files[0];
+      if(!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const obj = JSON.parse(String(rd.result));
+          const arr = Array.isArray(obj) ? obj : (obj.gifts || []);
+          const ids = arr.map(x => String(typeof x === 'object' ? (x.id ?? x) : x)).filter(Boolean);
+          openPlanPreview({title:'在现有方案上导入饰品', ids, mode:'merge'});
+        } catch(e){ alert('读不懂这个文件。'); }
+      };
+      rd.readAsText(f);
+      pmf.value = '';
+    };
+  }
+  /* 桌面预设：先预览，点确定才加到现有方案 */
+  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+    const pr = (S.planPresets || [])[Number(b.dataset.preset)];
+    if(pr) openPlanPreview({title:'预设：' + pr.name, ids: pr.gifts || [], mode:'merge'});
+  });
   document.querySelectorAll('[data-pack]').forEach(el=>{
     el.onmouseenter = () => { S.planHover = el.dataset.pack; refreshFloorDetail(); };
     el.onmouseleave = () => { S.planHover = null; refreshFloorDetail(); };
