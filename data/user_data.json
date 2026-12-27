@@ -1528,7 +1528,14 @@
    "id": "cc45de91-a6af-4e1e-b4e5-65b9a6319d93",
    "name": "破竹之势",
    "imageKey": "Rupture_hard",
-   "floors": [],
+   "floors": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
    "gifts": []
   },
   {
