@@ -280,7 +280,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v72';
-const PAGE_VER = '28k';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28l';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -886,6 +886,14 @@ function renderPlan(){
     else if(avg>3 && avg<=10) groups[2].gifts.push(g);
     else if(avg>10 && avg<=15) groups[3].gifts.push(g);
     else groups[0].gifts.push(g);
+  }
+  /* 每组内按饰品 ID 升序；四行分组本身不动（照楼层分） */
+  for(const gr of groups){
+    gr.gifts.sort((a,b)=>{
+      const na = Number(a.id), nb = Number(b.id);
+      if(Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+      return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+    });
   }
   const packs = selectedPacks();
   $('app').innerHTML = `<div class="planning-page">
