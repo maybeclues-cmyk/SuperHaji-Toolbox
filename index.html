@@ -44,6 +44,17 @@ body{margin:0}
 .pack-item__name{font-size:11px;color:#c9b89a;max-width:88px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pack-detail__title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pack-detail__floors{font-size:12px;color:#9ad8ff;background:rgba(90,168,230,.10);border:1px solid rgba(90,168,230,.28);border-radius:999px;padding:2px 9px;white-space:nowrap;line-height:1.5}
+.pack-item__floors{font-size:9px;line-height:1.2;color:#7fb2d0;white-space:nowrap;text-align:center;letter-spacing:.2px;margin-top:-2px}
+.pack-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.pack-toolbar .search-wrapper{flex:1 1 220px;max-width:340px}
+.pack-toolbar .search-input{width:100% !important;max-width:100% !important;margin-bottom:0 !important}
+.pack-floor-switch{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid #2b4156;background:rgba(8,14,20,.72);color:#8fb7c9;font:13px LimbusFont,sans-serif;cursor:pointer;line-height:1.4;white-space:nowrap;transition:all .15s;touch-action:manipulation}
+.pack-floor-switch:hover{border-color:#4a8fb0;color:#c9ecff}
+.pack-floor-switch__track{position:relative;width:30px;height:16px;border-radius:999px;background:#1c2b3a;border:1px solid #3b5368;box-shadow:inset 0 1px 3px rgba(0,0,0,.6);transition:all .15s;flex:0 0 auto}
+.pack-floor-switch__knob{position:absolute;left:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#70879b;box-shadow:0 1px 3px rgba(0,0,0,.7);transition:all .15s}
+.pack-floor-switch.on{border-color:#4a9ac4;color:#dff4ff;background:rgba(20,50,70,.75);box-shadow:0 0 12px rgba(90,168,230,.18)}
+.pack-floor-switch.on .pack-floor-switch__track{background:rgba(90,168,230,.35);border-color:#5aa8e6}
+.pack-floor-switch.on .pack-floor-switch__knob{left:15px;background:#c9ecff}
 .modal-overlay{display:none}.modal-overlay.open{display:flex}
 .pack-modal-overlay{display:none}.pack-modal-overlay.open{display:flex}
 .hidden{display:none!important}
@@ -201,6 +212,8 @@ body{margin:0}
   .plan-preview-overlay{padding:10px 8px}
   .plan-preview-box{padding:16px 14px;max-height:90vh}
   .plan-preview-box h3{font-size:19px}
+  .pack-item__floors{font-size:8.5px}
+  .pack-floor-switch{padding:6px 10px;font-size:12px}
   /* 手机：四个主菜单沉到屏幕下方，做成 APP 的底部标签栏（图标在上、文字在下） */
   .nav-bar{justify-content:flex-end}
   .nav-links{
@@ -262,7 +275,7 @@ body{margin:0}
 <script>
 const CAT_ICON = {烧伤:'Combustion',流血:'Laceration',震颤:'Vibration',破裂:'Burst',沉沦:'Sinking',呼吸法:'Breath',充能:'Charge',斩击:'Slash',突刺:'Pierce',打击:'Blunt',泛用:'none'};
 const RARITIES = ['EX','V','IV','III','II','I'];
-const S = {gifts:[],packs:[],recipes:[],user:{rarities:{},cats:{},labels:{},packMap:{}},sel:[],cat:'烧伤',q:'',page:'gifts',packOpen:null};
+const S = {gifts:[],packs:[],recipes:[],user:{rarities:{},cats:{},labels:{},packMap:{}},sel:[],cat:'烧伤',q:'',page:'gifts',packOpen:null,showPackFloors:false};
 const icon = id => 'EgoGiftIcon/' + id + '.webp';
 /* 楼层规划与预览处处同一把 ID 排序尺：数字按数值升序，非数字退回自然序 */
 const cmpGiftId = (a,b) => {
@@ -336,6 +349,8 @@ function loadUser(){
     const v = JSON.parse(localStorage.getItem('may_plan_sel') || 'null');
     S.sel = Array.isArray(v) ? v.map(String) : [];
   } catch(e){ S.sel = []; }
+  /* 卡包列表是否显示楼层区间（开关，默认关；只存个人偏好） */
+  try { S.showPackFloors = localStorage.getItem('may_pack_show_floors') === '1'; } catch(e){ S.showPackFloors = false; }
 }
 
 /* 只存"勾了哪些饰品"，不碰任何数据 */
@@ -392,7 +407,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v75';
-const PAGE_VER = '28v';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28w';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -728,7 +743,10 @@ function renderPacks(){
   const list = S.packs.filter(hasSrc).filter(p=>!q||(p.name||'').toLowerCase().includes(q));
   const cur = S.packOpen ? S.packs.find(p=>String(p.id)===String(S.packOpen)) : null;
   $('app').innerHTML = `<div class="card-pack-page">
-    <div class="search-wrapper"><input class="search-input" id="q" type="search" placeholder="搜索卡包名…" value="${esc(S.q)}"></div>
+    <div class="pack-toolbar">
+      <div class="search-wrapper"><input class="search-input" id="q" type="search" placeholder="搜索卡包名…" value="${esc(S.q)}"></div>
+      <button type="button" class="pack-floor-switch ${S.showPackFloors?'on':''}" id="packFloorToggle" aria-pressed="${S.showPackFloors?'true':'false'}" title="在卡包名下面显示楼层区间"><span class="pack-floor-switch__track"><span class="pack-floor-switch__knob"></span></span><span>显示楼层</span></button>
+    </div>
     <div class="pack-list">${list.map(packHtml).join('')}</div>
     ${cur?packDetailHtml(cur):''}
   </div>`;
@@ -742,6 +760,14 @@ function renderPacks(){
     listEl.innerHTML = packListHtml();
     bindPackItems();
     };
+  const ft = $('packFloorToggle');
+  if(ft) ft.onclick = () => {
+    S.showPackFloors = !S.showPackFloors;
+    try { localStorage.setItem('may_pack_show_floors', S.showPackFloors ? '1' : '0'); } catch(e){}
+    const y = window.scrollY;
+    renderPacks();
+    window.scrollTo(0, y);
+  };
   bindPackItems();
   const det=$('packDetail'); if(det) bindCards(det);
 }
@@ -831,7 +857,8 @@ function packHtml(p){
     ? `<img data-cover loading="lazy" src="${coverSrc(p)}" onerror="this.style.display='none'"><div class="pack-item__cover-placeholder" style="display:none">${esc(p.name)}</div>`
     : `<img data-cover style="display:none"><div class="pack-item__cover-placeholder">${esc(p.name)}</div>`;
   const on = String(S.packOpen)===String(p.id) ? ' pack-item--active' : '';
-  return `<div class="pack-item${on}" data-id="${esc(p.id)}" data-name="${esc(p.name)}"><div class="pack-item__cover">${cover}</div><div class="pack-item__name">${esc(p.name)}</div></div>`;
+  const fl = S.showPackFloors ? packFloorText(p) : '';
+  return `<div class="pack-item${on}" data-id="${esc(p.id)}" data-name="${esc(p.name)}"><div class="pack-item__cover">${cover}</div><div class="pack-item__name">${esc(p.name)}</div>${fl?`<div class="pack-item__floors">${esc(fl)}</div>`:''}</div>`;
 }
 function packDetailHtml(p){
   /* 直接挂在这个包上的饰品 → V(常规) / F(包里材料能合成的) / H(复刻) */
