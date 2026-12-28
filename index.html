@@ -175,14 +175,15 @@ body{margin:0}
 .plan-preset--default{color:#9fd4ea;border-color:#2a5a72;background:linear-gradient(180deg,#0d1a24,#050a0f)}
 .plan-preview-overlay{display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,12,.78);backdrop-filter:blur(4px)}
 .plan-preview-overlay.open{display:flex}
-.plan-preview-box{width:min(620px,100%);max-height:82vh;overflow:auto;background:linear-gradient(180deg,#0f1522 0%,#04070c 100%);border:1px solid #3a4a62;outline:1px solid rgba(90,168,230,.32);outline-offset:2px;border-radius:8px;box-shadow:inset 0 0 60px 16px rgba(0,0,0,.78),0 0 24px rgba(90,168,230,.16),0 20px 60px rgba(0,0,0,.9);padding:16px 18px;color:var(--text,#c9d4e4);font-family:LimbusFont,sans-serif}
-.plan-preview-box h3{margin:0 0 4px;font-size:18px;color:#d8ecff;text-shadow:0 0 14px rgba(90,168,230,.35)}
-.plan-preview-sub{font-size:12px;color:#8593a8;margin-bottom:10px;line-height:1.5}
-.plan-preview-cards{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:linear-gradient(180deg,rgba(16,23,35,.9),rgba(5,8,12,.96));border:1px solid #26344a;border-radius:8px;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-.plan-preview-cards .gift-card{width:72px;height:72px;cursor:pointer}
+.plan-preview-box{width:min(900px,100%);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#0f1522 0%,#04070c 100%);border:1px solid #3a4a62;outline:1px solid rgba(90,168,230,.32);outline-offset:2px;border-radius:8px;box-shadow:inset 0 0 60px 16px rgba(0,0,0,.78),0 0 24px rgba(90,168,230,.16),0 20px 60px rgba(0,0,0,.9);padding:20px 24px;color:var(--text,#c9d4e4);font-family:LimbusFont,sans-serif}
+.plan-preview-box h3{margin:0 0 6px;font-size:21px;color:#d8ecff;text-shadow:0 0 14px rgba(90,168,230,.35)}
+.plan-preview-sub{font-size:13px;color:#8593a8;margin-bottom:12px;line-height:1.5}
+.plan-preview-cards{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:linear-gradient(180deg,rgba(16,23,35,.9),rgba(5,8,12,.96));border:1px solid #26344a;border-radius:8px;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+/* 预览里的饰品直接沿用饰品图鉴的 .gift-card--normal 尺寸（桌面 100、平板 76、手机 64） */
+.plan-preview-cards .gift-card{cursor:pointer}
 .modal-overlay{z-index:2100}
 .plan-preview-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
-.plan-preview-btn{min-width:76px;padding:5px 16px !important;border-radius:6px !important;font-size:13px !important;font-family:LimbusFont,sans-serif;cursor:pointer;transition:all .15s}
+.plan-preview-btn{min-width:88px;padding:7px 20px !important;border-radius:6px !important;font-size:14px !important;font-family:LimbusFont,sans-serif;cursor:pointer;transition:all .15s}
 .plan-preview-btn--ok{background:linear-gradient(180deg,#1b4a67,#0a2234) !important;border:1px solid #4a9bc4 !important;color:#e2f4ff !important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 12px rgba(90,168,230,.22) !important}
 .plan-preview-btn--ok:hover{background:linear-gradient(180deg,#2a6b90,#103349) !important;border-color:#8fd0ff !important;color:#fff !important;box-shadow:0 0 16px rgba(90,168,230,.5) !important}
 .plan-preview-btn--cancel{background:rgba(8,14,20,.6) !important;border:1px solid #31465a !important;color:#9fb1c4 !important;box-shadow:none !important}
@@ -195,8 +196,9 @@ body{margin:0}
   .plan-presets__label{width:100%;margin:0 0 2px;font-size:12px}
   .plan-presets__list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
   .plan-preset{padding:11px 8px !important;font-size:15px !important;min-height:46px;border-radius:12px !important;font-weight:700;letter-spacing:.5px}
-  .plan-preview-box{padding:14px}
-  .plan-preview-cards .gift-card{width:64px;height:64px}
+  .plan-preview-overlay{padding:10px 8px}
+  .plan-preview-box{padding:16px 14px;max-height:90vh}
+  .plan-preview-box h3{font-size:19px}
 
   /* 手机：四个主菜单沉到屏幕下方，做成 APP 的底部标签栏（图标在上、文字在下） */
   .nav-bar{justify-content:flex-end}
@@ -389,7 +391,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v75';
-const PAGE_VER = '28s';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28t';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
