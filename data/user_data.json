@@ -1171,7 +1171,6 @@
    "name": "20 区的奇迹",
    "imageKey": "Canto_Miracle20",
    "floors": [
-    3,
     4,
     5,
     6,
@@ -1179,6 +1178,10 @@
     8,
     9,
     10
+   ],
+   "reprintFloors": [
+    3,
+    4
    ]
   },
   {
