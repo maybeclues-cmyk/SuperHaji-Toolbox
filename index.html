@@ -38,10 +38,15 @@
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
+.pack-item{width:112px !important}
 .pack-item__cover{width:76px;height:98px}
 .pack-item__cover img{width:76px;height:98px;object-fit:cover;border-radius:4px}
 .pack-item__cover-placeholder{font-size:10px;color:#d4b896;text-align:center;padding:2px;line-height:1.25}
-.pack-item__name{font-size:11px;color:#c9b89a;max-width:88px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pack-item__meta{display:flex;align-items:baseline;justify-content:center;gap:4px;width:100%;min-width:0}
+.pack-item__name{flex:0 1 auto;min-width:0;max-width:100%;font-size:11px;color:#c9b89a;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pack-item__floors{flex:0 0 auto;color:#7fb2d0;font-size:9px;line-height:1.25;white-space:nowrap;letter-spacing:.1px}
+.pack-detail__title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pack-detail__floors{font-size:12px;color:#9ad8ff;background:rgba(90,168,230,.10);border:1px solid rgba(90,168,230,.28);border-radius:999px;padding:2px 9px;white-space:nowrap;line-height:1.5}
 .modal-overlay{display:none}.modal-overlay.open{display:flex}
 .pack-modal-overlay{display:none}.pack-modal-overlay.open{display:flex}
 .hidden{display:none!important}
@@ -199,6 +204,10 @@ body{margin:0}
   .plan-preview-overlay{padding:10px 8px}
   .plan-preview-box{padding:16px 14px;max-height:90vh}
   .plan-preview-box h3{font-size:19px}
+  .pack-item{width:84px !important}
+  .pack-item__name{max-width:100% !important}
+  .pack-item__meta{gap:3px}
+  .pack-item__floors{font-size:8px}
 
   /* 手机：四个主菜单沉到屏幕下方，做成 APP 的底部标签栏（图标在上、文字在下） */
   .nav-bar{justify-content:flex-end}
@@ -391,7 +400,7 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v75';
-const PAGE_VER = '28t';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '28u';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -830,7 +839,8 @@ function packHtml(p){
     ? `<img data-cover loading="lazy" src="${coverSrc(p)}" onerror="this.style.display='none'"><div class="pack-item__cover-placeholder" style="display:none">${esc(p.name)}</div>`
     : `<img data-cover style="display:none"><div class="pack-item__cover-placeholder">${esc(p.name)}</div>`;
   const on = String(S.packOpen)===String(p.id) ? ' pack-item--active' : '';
-  return `<div class="pack-item${on}" data-id="${esc(p.id)}" data-name="${esc(p.name)}"><div class="pack-item__cover">${cover}</div><div class="pack-item__name">${esc(p.name)}</div></div>`;
+  const fl = packFloorText(p);
+  return `<div class="pack-item${on}" data-id="${esc(p.id)}" data-name="${esc(p.name)}" title="${esc(p.name)}${fl?' · '+esc(fl):''}"><div class="pack-item__cover">${cover}</div><div class="pack-item__meta"><span class="pack-item__name">${esc(p.name)}</span>${fl?`<span class="pack-item__floors">${esc(fl)}</span>`:''}</div></div>`;
 }
 function packDetailHtml(p){
   /* 直接挂在这个包上的饰品 → V(常规) / F(包里材料能合成的) / H(复刻) */
@@ -845,8 +855,9 @@ function packDetailHtml(p){
   const Y = H.filter(g=>synth.has(String(g.id)));
   const sep = '<div class="pack-detail__separator"></div>';
   const row = a => a.map(cardHtml).join('');
+  const fl = packFloorText(p);
   return `<div class="pack-detail" id="packDetail">
-    <div class="pack-detail__header"><h3 class="pack-detail__title">${esc(p.name)}</h3></div>
+    <div class="pack-detail__header"><div class="pack-detail__title-row"><h3 class="pack-detail__title">${esc(p.name)}</h3>${fl?`<span class="pack-detail__floors">${esc(fl)}</span>`:''}</div></div>
     <div class="pack-detail__gifts">${G.length===0?'<span class="pack-detail__empty">暂无饰品</span>':row(V)+(F.length?sep+row(F):'')}</div>
     ${H.length?`<div class="pack-detail__reprint"><span class="pack-detail__reprint-label">复刻</span><div class="pack-detail__gifts">${row(z)}${Y.length?sep+row(Y):''}</div></div>`:''}
     ${packEventsFor(p.name)}
@@ -898,6 +909,12 @@ const FLOOR_ROWS = [
 ];
 const PACK_COLORS = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#1abc9c','#3498db','#9b59b6','#e91e63','#00bcd4','#8bc34a','#ff9800','#795548','#607d8b','#cddc39','#ff5722'];
 const packFloors = p => Array.isArray(p.floors) ? p.floors.slice() : [];
+function packFloorText(p){
+  const f = packFloors(p).filter(Number.isFinite);
+  if(!f.length) return '';
+  const lo = Math.min(...f), hi = Math.max(...f);
+  return lo===hi ? `${lo}层` : `${lo}~${hi}层`;
+}
 const packById = id => S.packs.find(p=>String(p.id)===String(id));
 function packAvgFloor(p){ const f=packFloors(p); return f.length ? f.reduce((a,b)=>a+b,0)/f.length : -1; }
 const packHasRow = (p,row) => packFloors(p).some(f=>row.floors.includes(f));
