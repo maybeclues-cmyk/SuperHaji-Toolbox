@@ -406,8 +406,8 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v77';
-const PAGE_VER = '28y';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v78';
+const PAGE_VER = '28z';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -934,14 +934,14 @@ function floorRangeText(floors){
   return lo===hi ? `${lo}层` : `${lo}~${hi}层`;
 }
 function packFloorText(p){ return floorRangeText(packFloors(p)); }
-/* 卡包详情里要把复刻层的范围也列出来（如 肉斩骨断：常规 4~10、复刻 3~4 => 3~4层、4~10层 两个泡泡） */
+/* 卡包详情楼层：默认按 floors 出一个泡泡；普通包/复刻包楼层不同的特例（肉斩骨断、20 区的奇迹）
+   由 floorParts 列出各自的范围，各成一个泡泡。floors 仍是并集，供卡包列表和楼层规划使用。 */
 function packDetailFloorTexts(p){
+  if(Array.isArray(p.floorParts) && p.floorParts.length){
+    return p.floorParts.map(floorRangeText).filter(Boolean);
+  }
   const main = packFloorText(p);
-  const rep = floorRangeText(Array.isArray(p.reprintFloors) ? p.reprintFloors : []);
-  if(!rep || rep === main) return main ? [main] : [];
-  const mainLo = Math.min(...packFloors(p).filter(Number.isFinite));
-  const repLo = Math.min(...p.reprintFloors.filter(Number.isFinite));
-  return repLo < mainLo ? [rep, main] : [main, rep];
+  return main ? [main] : [];
 }
 const packById = id => S.packs.find(p=>String(p.id)===String(id));
 function packAvgFloor(p){ const f=packFloors(p); return f.length ? f.reduce((a,b)=>a+b,0)/f.length : -1; }
