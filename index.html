@@ -406,8 +406,8 @@ const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v75';
-const PAGE_VER = '28w';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v76';
+const PAGE_VER = '28x';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -873,7 +873,7 @@ function packDetailHtml(p){
   const Y = H.filter(g=>synth.has(String(g.id)));
   const sep = '<div class="pack-detail__separator"></div>';
   const row = a => a.map(cardHtml).join('');
-  const fl = packFloorText(p);
+  const fl = packDetailFloorText(p);
   return `<div class="pack-detail" id="packDetail">
     <div class="pack-detail__header"><div class="pack-detail__title-row"><h3 class="pack-detail__title">${esc(p.name)}</h3>${fl?`<span class="pack-detail__floors">${esc(fl)}</span>`:''}</div></div>
     <div class="pack-detail__gifts">${G.length===0?'<span class="pack-detail__empty">暂无饰品</span>':row(V)+(F.length?sep+row(F):'')}</div>
@@ -927,11 +927,21 @@ const FLOOR_ROWS = [
 ];
 const PACK_COLORS = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#1abc9c','#3498db','#9b59b6','#e91e63','#00bcd4','#8bc34a','#ff9800','#795548','#607d8b','#cddc39','#ff5722'];
 const packFloors = p => Array.isArray(p.floors) ? p.floors.slice() : [];
-function packFloorText(p){
-  const f = packFloors(p).filter(Number.isFinite);
+function floorRangeText(floors){
+  const f = (floors || []).filter(Number.isFinite);
   if(!f.length) return '';
   const lo = Math.min(...f), hi = Math.max(...f);
   return lo===hi ? `${lo}层` : `${lo}~${hi}层`;
+}
+function packFloorText(p){ return floorRangeText(packFloors(p)); }
+/* 卡包详情里要把复刻层的范围也写出来（如 肉斩骨断：常规 4~10、复刻 3~4 => 3~4层 4~10层） */
+function packDetailFloorText(p){
+  const main = packFloorText(p);
+  const rep = floorRangeText(Array.isArray(p.reprintFloors) ? p.reprintFloors : []);
+  if(!rep || rep === main) return main;
+  const mainLo = Math.min(...packFloors(p).filter(Number.isFinite));
+  const repLo = Math.min(...p.reprintFloors.filter(Number.isFinite));
+  return repLo < mainLo ? `${rep} ${main}` : `${main} ${rep}`;
 }
 const packById = id => S.packs.find(p=>String(p.id)===String(id));
 function packAvgFloor(p){ const f=packFloors(p); return f.length ? f.reduce((a,b)=>a+b,0)/f.length : -1; }
