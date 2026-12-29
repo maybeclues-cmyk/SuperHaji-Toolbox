@@ -1205,8 +1205,8 @@
     4,
     5,
     6,
-     7,
-     8,
+    7,
+    8,
     9,
     10
    ],
@@ -1656,42 +1656,6 @@
    "gifts": []
   },
   {
-   "id": "12e81bd5-db05-4a6f-ae3f-d2b554f319dd",
-   "name": "N公司 新九人会",
-   "imageKey": "user_12e81bd5.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
-   "id": "aaf1df6d-48e2-4fb7-83a9-6d6a6b81862b",
-   "name": "绽放的绿林",
-   "imageKey": "user_aaf1df6d.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
-   "id": "8964955e-49a5-4371-bf77-61290161ae34",
-   "name": "3号线-终点站",
-   "imageKey": "user_8964955e.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
    "id": "d5a88126-fe7a-434d-83d8-fb56445692a0",
    "name": "永劫的枷锁",
    "imageKey": "user_d5a88126.png",
@@ -1704,69 +1668,9 @@
    ]
   },
   {
-   "id": "f9a8c4a9-ece2-4dc1-82f5-c928e74dac41",
-   "name": "去・海・边・激・蟹",
-   "imageKey": "user_f9a8c4a9.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
-   "id": "77d57564-2e43-414f-9ff1-592d3fe3486e",
-   "name": "无尽的死路",
-   "imageKey": "user_77d57564.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
    "id": "4433ac4a-8de1-45ef-99a8-615e0774bfeb",
    "name": "无法成为血魔的人们",
    "imageKey": "user_4433ac4a.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
-   "id": "67b4c09c-35fa-4d44-9de7-68debdb246e3",
-   "name": "美妙的嗓音",
-   "imageKey": "user_67b4c09c.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
-   "id": "80c24a86-bb5a-439e-ae6f-52dc0c7387bd",
-   "name": "绿色的黎明",
-   "imageKey": "user_80c24a86.png",
-   "floors": [
-    11,
-    12,
-    13,
-    14,
-    15
-   ]
-  },
-  {
-   "id": "7927fed4-108d-43e8-aa0a-ac37972af9e0",
-   "name": "进入某座图书馆的某本藏书",
-   "imageKey": "user_7927fed4.png",
    "floors": [
     11,
     12,

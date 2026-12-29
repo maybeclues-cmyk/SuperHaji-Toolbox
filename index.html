@@ -401,12 +401,10 @@ const packsOf = id => {
   return out.map(x => { const p = S.packs.find(pp => String(pp.id) === x || pp.name === x); return p ? p.name : x; });
 };
 
-const nrmName = s => String(s||'').replace(/\s+/g,'').replace(/・/g,'·');
-
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v81';
-const PAGE_VER = '29a';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v82';
+const PAGE_VER = '29b';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -460,16 +458,6 @@ async function boot(){
       const arr = Array.isArray(cur) ? cur.map(String) : (cur ? [String(cur)] : []);
       if(!arr.includes(String(pk.id))){ arr.push(String(pk.id)); S.user.packMap[key] = arr; }
     }
-  }
-  /* 权威映射：只当"这个卡包有没有饰品"的判据，不再往 packMap 里塞（旧版会写脏用户数据） */
-  S.packSrc = await J('data/pack_sources.json').catch(()=>({}));
-  /* 每个卡包实际挂了多少饰品（判"要不要显示"用真实数据，权威表只兜底） */
-  S.packGiftCount = {};
-  for (const g of S.gifts) {
-    const key = String(g.id);
-    const v = S.user.packMap[key];
-    const arr = Array.isArray(v) ? v.map(String) : (v ? [String(v)] : []);
-    for (const pid of arr) S.packGiftCount[pid] = (S.packGiftCount[pid] || 0) + 1;
   }
   /* 预加载音效：解码一次，之后点一下就响，不用等下载 */
   ['DI','DUANG','JIUZHE','QINHU','YEHEI','YILI'].forEach(loadSfx);
@@ -737,9 +725,7 @@ document.addEventListener('click', e => { if(!$('ctxMenu').contains(e.target)) $
 /* ---------- 卡包 ---------- */
 function renderPacks(){
   const q = S.q.trim().toLowerCase();
-  const hasSrc = p => (S.packGiftCount && S.packGiftCount[String(p.id)] > 0)
-    || !!(S.packSrc && (S.packSrc[nrmName(p.name)] || []).length);
-  const list = S.packs.filter(hasSrc).filter(p=>!q||(p.name||'').toLowerCase().includes(q));
+  const list = S.packs.filter(p=>!q||(p.name||'').toLowerCase().includes(q));
   const cur = S.packOpen ? S.packs.find(p=>String(p.id)===String(S.packOpen)) : null;
   $('app').innerHTML = `<div class="card-pack-page">
     <div class="pack-toolbar">
@@ -774,9 +760,7 @@ function renderPacks(){
 /* 卡包列表的 HTML（搜索时单独重画这一块） */
 function packListHtml(){
   const q = S.q.trim().toLowerCase();
-  const hasSrc = p => (S.packGiftCount && S.packGiftCount[String(p.id)] > 0)
-    || !!(S.packSrc && (S.packSrc[nrmName(p.name)] || []).length);
-  const list = S.packs.filter(hasSrc).filter(p=>!q||(p.name||'').toLowerCase().includes(q));
+  const list = S.packs.filter(p=>!q||(p.name||'').toLowerCase().includes(q));
   return list.map(packHtml).join('');
 }
 function bindPackItems(){
