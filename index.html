@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="skin28.css?v=20261125a">
 <link rel="stylesheet" href="skin29.css?v=20261212a">
 <link rel="stylesheet" href="skin30.css?v=20261212b">
-<link rel="stylesheet" href="skin31.css?v=20261229r">
+<link rel="stylesheet" href="skin31.css?v=20261229y">
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
@@ -989,19 +989,12 @@ function floorGridHtml(packs){
 }
 /* 原来的卡包卡：只跟楼层范围按钮过滤，只换出哪几张，卡面不动 */
 function floorCardsHtml(packs){
-  const floorLabel = f => {
-    const row = FLOOR_ROWS.find(r => r.floors.includes(f));
-    return row ? row.label : ('第 ' + f + ' 层');
-  };
   const cards = packs.map(p => {
-    const fl = packFloors(p).slice().sort((a,b)=>a-b);
-    const labels = [...new Set(fl.map(floorLabel))];
     const done = S.planDone.has(String(p.id));
     return `<div class="floor-card${done?' is-done':''}" data-pack="${esc(p.id)}">
       ${p.imageKey?`<img class="floor-card__cover" src="${coverSrc(p)}" onerror="this.style.display='none'">`:''}
       <div class="floor-card__body">
         <div class="floor-card__name">${esc(p.name)}</div>
-        <div class="floor-card__floors">${labels.map(l=>`<span class="floor-chip">${esc(l)}</span>`).join('')}</div>
       </div>
       <button type="button" class="floor-card__done${done?' is-on':''}" data-done="${esc(p.id)}" title="${done?'取消已走完':'标记为已走完'}" aria-label="${done?'取消已走完':'标记为已走完'}" aria-pressed="${done}"><span class="floor-card__dots" aria-hidden="true"></span></button>
     </div>`;

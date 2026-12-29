@@ -14,8 +14,11 @@
 .planning-page .floor-detail{margin-top:8px;}
 .planning-page .floor-card{
   height:100%;
+  min-height:92px;
   max-width:none;
   box-sizing:border-box;
+  padding:14px 12px !important;
+  gap:12px !important;
   position:relative;
   border:1px solid #2b3546 !important;
   border-left:1px solid #2b3546 !important;
@@ -28,8 +31,8 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 12px rgba(90,168,230,.25);
 }
 .planning-page .floor-card__cover{
-  width:32px;
-  height:42px;
+  width:43px;
+  height:58px;
 }
 /* 磨砂点阵区：占卡片右边约 42%，整块区域都能点；点它不会打开详情 */
 .floor-card__done{
@@ -62,10 +65,10 @@
   pointer-events:none;
   /* 双层错位小点：细、密，像半调网点 / 磨砂点阵 */
   background-image:
-    radial-gradient(circle,rgba(155,184,210,.42) .55px,transparent .85px),
-    radial-gradient(circle,rgba(155,184,210,.24) .55px,transparent .85px);
-  background-size:4px 4px,4px 4px;
-  background-position:0 0,2px 2px;
+    radial-gradient(circle,rgba(155,184,210,.42) .65px,transparent .95px),
+    radial-gradient(circle,rgba(155,184,210,.24) .65px,transparent .95px);
+  background-size:4.8px 4.8px,4.8px 4.8px;
+  background-position:0 0,2.4px 2.4px;
   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 32%);
   mask-image:linear-gradient(to right,transparent 0,#000 32%);
   transition:opacity .15s ease,filter .15s ease;
@@ -73,7 +76,19 @@
 .floor-card__done:hover .floor-card__dots{
   filter:brightness(1.5);
 }
-.planning-page .floor-card__name{padding-right:0;}
+.planning-page .floor-card__body{display:flex;align-items:center;min-height:58px;}
+.planning-page .floor-card__name{
+  padding-right:0;
+  margin-bottom:0 !important;
+  font-size:17px;
+  line-height:1.25;
+  white-space:normal;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  text-overflow:unset;
+}
 .planning-page .floor-card.is-done{
   opacity:.2;
 }
@@ -253,10 +268,10 @@
   .floor-table-toggle{padding:6px 11px;font-size:12px;}
 
   .planning-page .floor-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px !important;margin-bottom:0;}
-  .planning-page .floor-card{padding:7px 8px !important;gap:8px !important;}
-  .planning-page .floor-card__cover{width:28px;height:37px;}
-  .planning-page .floor-card__name{font-size:13px;margin-bottom:4px;}
-  .planning-page .floor-chip{font-size:10px;padding:2px 6px;}
+  .planning-page .floor-card{padding:12px 10px !important;gap:10px !important;min-height:84px;}
+  .planning-page .floor-card__cover{width:38px;height:52px;}
+  .planning-page .floor-card__body{min-height:52px;}
+  .planning-page .floor-card__name{font-size:15px;margin-bottom:0 !important;}
 
   .floor-track{margin:8px 0 2px;padding-top:9px;}
   .floor-track__head-cell{min-height:30px;padding:3px 1px;font-size:10px;}
