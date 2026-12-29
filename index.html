@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="skin29.css?v=20261212a">
 <link rel="stylesheet" href="skin30.css?v=20261212b">
 <link rel="stylesheet" href="skin31.css?v=20261229y">
-<link rel="stylesheet" href="skin32.css?v=20261230b">
+<link rel="stylesheet" href="skin32.css?v=20261230d">
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
@@ -289,6 +289,7 @@ const PLAN_PRESET_THEME = {'中指':'zz','烧震':'sz','蜘蛛巢':'zzc','黑派
 /* 状态图标带 ?v=DATA_VER：换图后路径就变，不会被浏览器里旧的 404 挡住 */
 const bufSrc = k => 'Buf/' + encodeURIComponent(k) + '.webp?v=' + DATA_VER;
 const catImg = c => CAT_ICON[c] ? 'Buf/' + CAT_ICON[c] + '.webp?v=' + DATA_VER : '';
+const catBadgeImg = c => CAT_ICON[c] ? 'BufBadge/' + CAT_ICON[c] + '.webp?v=1' : '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 /* [状态] → 图标 + 中文名；点一下弹说明（说明从零协汉化的 Bufs 来）
    空行：原文是「\n\n」，直接 pre-wrap 会空出比一行还高的一条；
@@ -415,7 +416,7 @@ const packsOf = id => {
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v82';
-const PAGE_VER = '29d';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '29f';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -617,7 +618,7 @@ function cardHtml(g){
   return `<div class="gift-card gift-card--normal" data-id="${g.id}" title="${esc(g.name)}">
     ${r?`<span class="gift-card__rarity">${esc(r)}</span>`:''}
     <img class="gift-card__icon" loading="lazy" src="${icon(g.id)}" onerror="this.classList.add('hidden')">
-    ${catOf(g)!=='泛用'&&catImg(catOf(g))?`<img class="gift-card__category" src="${catImg(catOf(g))}">`:''}
+    ${catOf(g)!=='泛用'&&catBadgeImg(catOf(g))?`<img class="gift-card__category" src="${catBadgeImg(catOf(g))}">`:''}
   </div>`;
 }
 let hoverTimer = null;
@@ -880,7 +881,7 @@ function packDetailHtml(p){
 function recipeIcon(g){
   const r = rarOf(g);
   const c = catOf(g);
-  return `<span class="recipe-icon-wrapper" data-id="${g.id}"><img class="recipe-icon" src="${icon(g.id)}" loading="lazy">${r?`<span class="recipe-rarity">${esc(r)}</span>`:''}${c!=='泛用'&&catImg(c)?`<img class="recipe-category" src="${catImg(c)}" alt="">`:''}</span>`;
+  return `<span class="recipe-icon-wrapper" data-id="${g.id}"><img class="recipe-icon" src="${icon(g.id)}" loading="lazy">${r?`<span class="recipe-rarity">${esc(r)}</span>`:''}${c!=='泛用'&&catBadgeImg(c)?`<img class="recipe-category" src="${catBadgeImg(c)}" alt="">`:''}</span>`;
 }
 function renderRecipes(){
   $('app').innerHTML = `<div class="recipe-page"><div class="recipe-list">${S.recipes.map(r=>{

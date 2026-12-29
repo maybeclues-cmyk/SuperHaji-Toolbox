@@ -56,7 +56,9 @@
   font-size:31px !important;
 }
 
-/* ---------- 右下角类别：按原比例，高度约卡片的 27%，贴右下内沿 ---------- */
+/* ---------- 右下角类别：按原比例，高度约卡片的 27% ----------
+   角标图用 BufBadge/ 里补过透明边的版本，补偿这里统一的 right:-2.5%；
+   突刺右移 2.5px、打击右移 5px 都已写进图里，不再有单独的特例样式。 */
 .gift-card__category,
 .recipe-category{
   width:auto !important;
@@ -64,7 +66,7 @@
   max-width:none !important;
   object-fit:contain !important;
   aspect-ratio:auto !important;
-  right:2.5% !important;
+  right:-2.5% !important;
   bottom:0 !important;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.75)) !important;
   pointer-events:none !important;
@@ -81,7 +83,7 @@ body #hoverPanel .recipe-icon-wrapper .recipe-rarity{
 #hoverPanel .recipe-icon-wrapper .recipe-category{
   width:auto !important;
   height:27% !important;
-  right:2.5% !important;
+  right:-2.5% !important;
   bottom:0 !important;
 }
 
