@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="skin28.css?v=20261125a">
 <link rel="stylesheet" href="skin29.css?v=20261212a">
 <link rel="stylesheet" href="skin30.css?v=20261212b">
+<link rel="stylesheet" href="skin31.css?v=20261229r">
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
@@ -267,6 +268,7 @@ body{margin:0}
 <div class="modal-overlay" id="modal"><div class="modal-content" id="modalBody"></div></div>
 <div class="pack-modal-overlay" id="packModal"><div class="pack-detail" id="packBody"></div></div>
 <div class="plan-preview-overlay" id="planPreview"><div class="plan-preview-box" id="planPreviewBox"></div></div>
+<div class="plan-preview-overlay" id="planConfirm"><div class="plan-preview-box plan-confirm-box" id="planConfirmBox"></div></div>
 <div class="recipe-panel" id="hoverPanel"></div>
 <div class="context-menu" id="ctxMenu"></div>
 <div class="buf-tip" id="bufTip"></div>
@@ -274,7 +276,7 @@ body{margin:0}
 <script>
 const CAT_ICON = {烧伤:'Combustion',流血:'Laceration',震颤:'Vibration',破裂:'Burst',沉沦:'Sinking',呼吸法:'Breath',充能:'Charge',斩击:'Slash',突刺:'Pierce',打击:'Blunt',泛用:'none'};
 const RARITIES = ['EX','V','IV','III','II','I'];
-const S = {gifts:[],packs:[],recipes:[],user:{rarities:{},cats:{},labels:{},packMap:{}},sel:[],cat:'烧伤',q:'',page:'gifts',packOpen:null,showPackFloors:false};
+const S = {gifts:[],packs:[],recipes:[],user:{rarities:{},cats:{},labels:{},packMap:{}},sel:[],cat:'烧伤',q:'',page:'gifts',packOpen:null,showPackFloors:false,planFloorBand:'all',planTableHidden:true,planDone:new Set()};
 const icon = id => 'EgoGiftIcon/' + id + '.webp';
 /* 楼层规划与预览处处同一把 ID 排序尺：数字按数值升序，非数字退回自然序 */
 const cmpGiftId = (a,b) => {
@@ -350,11 +352,19 @@ function loadUser(){
   } catch(e){ S.sel = []; }
   /* 卡包列表是否显示楼层区间（开关，默认关；只存个人偏好） */
   try { S.showPackFloors = localStorage.getItem('may_pack_show_floors') === '1'; } catch(e){ S.showPackFloors = false; }
+  /* 楼层规划里标记为「已走完」的卡包：只存个人进度 */
+  try {
+    const done = JSON.parse(localStorage.getItem('may_plan_done') || '[]');
+    S.planDone = new Set(Array.isArray(done) ? done.map(String) : []);
+  } catch(e){ S.planDone = new Set(); }
 }
 
 /* 只存"勾了哪些饰品"，不碰任何数据 */
 function savePlanSel(){
   try { localStorage.setItem('may_plan_sel', JSON.stringify(S.sel)); } catch(e){}
+}
+function savePlanDone(){
+  try { localStorage.setItem('may_plan_done', JSON.stringify([...S.planDone])); } catch(e){}
 }
 const giftById = id => S.gifts.find(g => String(g.id) === String(id));
 const catOf = g => S.user.cats[g.id] || g.category || '泛用';
@@ -404,7 +414,7 @@ const packsOf = id => {
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v82';
-const PAGE_VER = '29b';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '29c';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -908,6 +918,12 @@ const FLOOR_ROWS = [
   {key:6,label:'平行叠加',floors:[6,7,8,9,10]},
   {key:11,label:'极限模式',floors:[11,12,13,14,15]},
 ];
+const FLOOR_BANDS = [
+  {key:'all',label:'全部',floors:null},
+  {key:'1-5',label:'1~5',floors:[1,2,3,4,5]},
+  {key:'5-10',label:'5~10',floors:[5,6,7,8,9,10]},
+  {key:'11-15',label:'11~15',floors:[11,12,13,14,15]},
+];
 const PACK_COLORS = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#1abc9c','#3498db','#9b59b6','#e91e63','#00bcd4','#8bc34a','#ff9800','#795548','#607d8b','#cddc39','#ff5722'];
 const packFloors = p => Array.isArray(p.floors) ? p.floors.slice() : [];
 function floorRangeText(floors){
@@ -928,10 +944,8 @@ function packDetailFloorTexts(p){
 }
 const packById = id => S.packs.find(p=>String(p.id)===String(id));
 function packAvgFloor(p){ const f=packFloors(p); return f.length ? f.reduce((a,b)=>a+b,0)/f.length : -1; }
-const packHasRow = (p,row) => packFloors(p).some(f=>row.floors.includes(f));
-const cellStart = (p,i) => packHasRow(p,FLOOR_ROWS[i]) && !(i>0 && packHasRow(p,FLOOR_ROWS[i-1]));
-function cellSpan(p,i){ let n=1; while(i+n<FLOOR_ROWS.length && packHasRow(p,FLOOR_ROWS[i+n])) n++; return n; }
-function cellCovered(p,i){ for(let j=i-1;j>=0;j--){ if(cellStart(p,j)) return j + cellSpan(p,j) > i; } return false; }
+const currentFloorBand = () => FLOOR_BANDS.find(b=>b.key===S.planFloorBand) || FLOOR_BANDS[0];
+const inFloorBand = (f,band) => !band.floors || band.floors.includes(f);
 function groups4(packId){
   const G = S.gifts.filter(g => idsOfGift(g).includes(String(packId)));
   const inPack = new Set(G.map(g=>String(g.id)));
@@ -957,50 +971,70 @@ function selectedPacks(){
   }
   return S.packs.filter(p=>set.has(String(p.id)));
 }
+const sortedFloorPacks = packs => packs.filter(p=>packFloors(p).length>0).slice().sort((a,b)=>packAvgFloor(a)-packAvgFloor(b));
 function floorGridHtml(packs){
-  const withF = packs.filter(p=>packFloors(p).length>0).slice().sort((a,b)=>packAvgFloor(a)-packAvgFloor(b));
+  const withF = sortedFloorPacks(packs);
   if(!withF.length) return '<div class="floor-detail__empty">还没有选中带楼层的卡包</div>';
 
-  const col = i => PACK_COLORS[i % PACK_COLORS.length];
-  const overview = floorCardsHtml(withF);
-  let body = '';
-  FLOOR_ROWS.forEach((row,i)=>{
-    body += `<tr><td class="floor-table__row-label floor-table__sticky">${row.label}</td>`;
-    withF.forEach((p,ci)=>{
-      if(cellStart(p,i)){
-        body += `<td rowspan="${cellSpan(p,i)}" class="floor-table__cell floor-table__cell--active" data-pack="${esc(p.id)}" style="background:${col(ci)}30;border-color:${col(ci)}"><span>${esc(p.name)}</span></td>`;
-      } else if(!cellCovered(p,i)){
-        body += `<td class="floor-table__cell"></td>`;
-      }
-    });
-    body += '</tr>';
-  });
-  const head = `<tr><th class="floor-table__corner floor-table__sticky">层</th>${withF.map((_,ci)=>`<th class="floor-table__col-header"><span style="color:${col(ci)}">${ci+1}</span></th>`).join('')}</tr>`;
-  return `${overview}<div class="floor-table-wrapper"><table class="floor-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  const band = currentFloorBand();
+  const bandPacks = withF.filter(p=>packFloors(p).some(f=>inFloorBand(f,band)));
+  const tabs = `<div class="floor-band-bar" role="group" aria-label="楼层范围">
+    <span class="floor-band-bar__label">楼层范围</span>
+    <div class="floor-band-bar__btns">${FLOOR_BANDS.map(b=>`<button type="button" class="floor-band-btn${b.key===band.key?' is-active':''}" data-floor-band="${b.key}" aria-pressed="${b.key===band.key}">${b.label}</button>`).join('')}</div>
+  </div>`;
+  const cards = bandPacks.length
+    ? floorCardsHtml(bandPacks)
+    : '<div class="floor-detail__empty">这个楼层范围里还没有选中的卡包</div>';
+  return `${tabs}${cards}`;
 }
-/* 手机用的竖排楼层卡：一个包一块，下面写它在哪些层 */
+/* 原来的卡包卡：只跟楼层范围按钮过滤，只换出哪几张，卡面不动 */
 function floorCardsHtml(packs){
-  const col = i => PACK_COLORS[i % PACK_COLORS.length];
   const floorLabel = f => {
     const row = FLOOR_ROWS.find(r => r.floors.includes(f));
     return row ? row.label : ('第 ' + f + ' 层');
   };
-  const cards = packs.map((p, i) => {
+  const cards = packs.map(p => {
     const fl = packFloors(p).slice().sort((a,b)=>a-b);
     const labels = [...new Set(fl.map(floorLabel))];
-    return `<div class="floor-card" data-pack="${esc(p.id)}" style="border-left-color:${col(i)}">
+    const done = S.planDone.has(String(p.id));
+    return `<div class="floor-card${done?' is-done':''}" data-pack="${esc(p.id)}">
       ${p.imageKey?`<img class="floor-card__cover" src="${coverSrc(p)}" onerror="this.style.display='none'">`:''}
       <div class="floor-card__body">
         <div class="floor-card__name">${esc(p.name)}</div>
         <div class="floor-card__floors">${labels.map(l=>`<span class="floor-chip">${esc(l)}</span>`).join('')}</div>
       </div>
+      <button type="button" class="floor-card__done${done?' is-on':''}" data-done="${esc(p.id)}" title="${done?'取消已走完':'标记为已走完'}" aria-label="${done?'取消已走完':'标记为已走完'}" aria-pressed="${done}"><span class="floor-card__dots" aria-hidden="true"></span></button>
     </div>`;
   }).join('');
   return `<div class="floor-cards">${cards}</div>`;
 }
+/* 楼层轨道：每个卡包只占一行，一根色条跨过它占的全部楼层（相邻楼层合成一根） */
+function floorTrackHtml(packs, rows){
+  const packHasRow = (p,row) => packFloors(p).some(f=>row.floors.includes(f));
+  const shortHead = row => row.floors.length>1 ? floorRangeText(row.floors).replace('层','') : String(row.floors[0]);
+  const headCells = rows.map(row=>`<div class="floor-track__head-cell">
+      <span class="floor-track__head-main"><span class="ft-full">${esc(row.label)}</span><span class="ft-short">${esc(shortHead(row))}</span></span>
+      ${row.floors.length>1?`<span class="floor-track__head-sub">${esc(floorRangeText(row.floors))}</span>`:''}
+    </div>`).join('');
+  const head = `<div class="floor-track__head">${headCells}</div>`;
+  const rowsHtml = packs.map(p=>{
+    let bars = '';
+    for(let i=0; i<rows.length;){
+      if(!packHasRow(p, rows[i])){ i++; continue; }
+      let j = i;
+      while(j+1 < rows.length && packHasRow(p, rows[j+1])) j++;
+      bars += `<div class="floor-track__bar" style="grid-column:${1+i} / ${1+j+1};grid-row:1"><span class="floor-track__bar-text">${esc(p.name)}</span></div>`;
+      i = j+1;
+    }
+    return `<div class="floor-track__row" data-pack="${esc(p.id)}" title="${esc(p.name)}">
+      ${bars}
+    </div>`;
+  }).join('');
+  return `<div class="floor-track" style="--floor-cols:${rows.length}">${head}${rowsHtml}</div>`;
+}
 
 function floorDetailHtml(){
-  const id = S.planPick || S.planHover;
+  const id = S.planPick;
   const p = id ? packById(id) : null;
   if(!p) return '';
   /* 只显示仍挂在当前方案里的包；删光/清除全部后旧 planPick 不再露出「XX 的饰品」 */
@@ -1008,9 +1042,12 @@ function floorDetailHtml(){
   const g = groups4(p.id);
   const sep = '<div class="floor-detail__separator"></div>';
   const row = a => a.map(cardHtml).join('');
-  return `<div class="floor-detail"><h4 class="floor-detail__title">${esc(p.name)} 的饰品</h4>
+  const fls = packDetailFloorTexts(p);
+  return `<div class="floor-detail">
+    <div class="pack-detail__header"><div class="pack-detail__title-row"><h3 class="pack-detail__title">${esc(p.name)}</h3>${fls.map(x=>`<span class="pack-detail__floors">${esc(x)}</span>`).join('')}</div></div>
     <div class="floor-detail__gifts">${g.G.length?row(g.V)+(g.F.length?sep+row(g.F):''):'<span class="floor-detail__empty">暂无饰品</span>'}</div>
     ${g.H.length?`<div class="floor-detail__reprint"><span class="floor-detail__reprint-label">复刻</span><div class="floor-detail__gifts">${row(g.z)}${g.Y.length?sep+row(g.Y):''}</div></div>`:''}
+    ${packEventsFor(p.name)}
   </div>`;
 }
 function refreshFloorDetail(){
@@ -1020,6 +1057,30 @@ function refreshFloorDetail(){
   bindCards(box);
 }
 /* 楼层规划：导入／预设的统一预览框。mode='merge' 加到现有方案，'replace' 替换现有方案 */
+function closeClearConfirm(){
+  const ov = $('planConfirm');
+  if(ov) ov.classList.remove('open');
+}
+function openClearConfirm(){
+  const box = $('planConfirmBox');
+  if(!box) return;
+  box.innerHTML = `<h3>清除全部？</h3>
+    <div class="plan-preview-actions">
+      <button class="plan-btn plan-preview-btn plan-confirm-ok" id="planConfirmOk">清除全部</button>
+      <button class="plan-btn plan-preview-btn plan-preview-btn--cancel" id="planConfirmCancel">取消</button>
+    </div>`;
+  $('planConfirm').classList.add('open');
+  $('planConfirmCancel').onclick = closeClearConfirm;
+  $('planConfirmOk').onclick = () => {
+    S.sel = [];
+    S.planPick = null;
+    savePlanSel();
+    closeClearConfirm();
+    const y = window.scrollY;
+    renderPlan();
+    window.scrollTo(0, y);
+  };
+}
 function closePlanPreview(){
   const ov = $('planPreview');
   if(ov) ov.classList.remove('open');
@@ -1072,8 +1133,11 @@ function openPlanPreview({title, ids, mode}){
   };
 }
 document.addEventListener('click', e => { if(e.target && e.target.id === 'planPreview') closePlanPreview(); });
+document.addEventListener('click', e => { if(e.target && e.target.id === 'planConfirm') closeClearConfirm(); });
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
+  const pc = $('planConfirm');
+  if(pc && pc.classList.contains('open')){ closeClearConfirm(); return; }
   const ov = $('planPreview');
   if(ov && ov.classList.contains('open')) closePlanPreview();
 });
@@ -1102,6 +1166,8 @@ function renderPlan(){
   const sel = S.sel.map(giftById).filter(Boolean);
   const groups = groupPlanGifts(sel);
   const packs = selectedPacks();
+  const floorPacks = sortedFloorPacks(packs);
+  const tablePacks = floorPacks.filter(p=>!S.planDone.has(String(p.id)));
   $('app').innerHTML = `<div class="planning-page">
     <div class="planning-page__section">
       <div class="section-header plan-head">
@@ -1122,17 +1188,20 @@ function renderPlan(){
       <h3 class="section-title">楼层分布</h3>
       ${floorGridHtml(packs)}
       <div id="floorDetailBox">${floorDetailHtml()}</div>
+      ${floorPacks.length?`<div class="floor-table-toggle-row">
+        <button type="button" class="floor-table-toggle" id="floorTableToggle" aria-expanded="${!S.planTableHidden}" title="${S.planTableHidden?'把楼层表格展开':'把楼层表格收起来'}">${S.planTableHidden?'显示表格':'隐藏表格'}</button>
+      </div>${S.planTableHidden?'':`<div class="floor-table-panel">${tablePacks.length?floorTrackHtml(tablePacks, FLOOR_ROWS):'<div class="floor-detail__empty">没有未走完的卡包</div>'}</div>`}`:''}
     </div>
   </div>`;
   bindCards($('app'));
   document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=ev=>{
     ev.stopPropagation();
     S.sel = S.sel.filter(x=>x!==String(b.dataset.remove));
-    if(!S.sel.length){ S.planPick = null; S.planHover = null; }
+    if(!S.sel.length){ S.planPick = null; }
     savePlanSel(); renderPlan();
   });
   const ca=$('clearAll');
-  if(ca) ca.onclick=()=>{ if(confirm('确定清除所有已选中饰品？')){ S.sel=[]; S.planPick=null; S.planHover=null; savePlanSel(); renderPlan(); } };
+  if(ca) ca.onclick = openClearConfirm;
 
   /* 导出方案：{ version, name, gifts:[id...] } */
   const pe = $('planExport');
@@ -1207,10 +1276,37 @@ function renderPlan(){
     const pr = (S.planPresets || [])[Number(b.dataset.preset)];
     if(pr) openPlanPreview({title:'预设：' + pr.name, ids: pr.gifts || [], mode:'merge'});
   });
+  document.querySelectorAll('.floor-band-btn').forEach(b=>{
+    b.onclick = () => {
+      const key = b.dataset.floorBand;
+      if(key===S.planFloorBand || !FLOOR_BANDS.some(x=>x.key===key)) return;
+      S.planFloorBand = key;
+      const y = window.scrollY;
+      renderPlan();
+      window.scrollTo(0, y);
+    };
+  });
+  const ftt = $('floorTableToggle');
+  if(ftt) ftt.onclick = () => {
+    S.planTableHidden = !S.planTableHidden;
+    const y = window.scrollY;
+    renderPlan();
+    window.scrollTo(0, y);
+  };
   document.querySelectorAll('[data-pack]').forEach(el=>{
-    el.onmouseenter = () => { S.planHover = el.dataset.pack; refreshFloorDetail(); };
-    el.onmouseleave = () => { S.planHover = null; refreshFloorDetail(); };
     el.onclick = ev => { ev.stopPropagation(); S.planPick = (String(S.planPick)===String(el.dataset.pack)) ? null : el.dataset.pack; refreshFloorDetail(); };
+  });
+  document.querySelectorAll('[data-done]').forEach(b=>{
+    b.onclick = ev => {
+      ev.stopPropagation();
+      const id = String(b.dataset.done);
+      if(S.planDone.has(id)) S.planDone.delete(id);
+      else { S.planDone.add(id); if(String(S.planPick)===id) S.planPick = null; }
+      savePlanDone();
+      const y = window.scrollY;
+      renderPlan();
+      window.scrollTo(0, y);
+    };
   });
 }
 

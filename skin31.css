@@ -1,0 +1,314 @@
+/* ============================================================
+   skin31.css —— 楼层规划改版：楼层范围按钮 + 楼层轨道图
+   卡包卡去掉彩色边、统一格子；轨道沿用原表的深色瓷片 + 灰蓝描边 + 冷光
+   ============================================================ */
+
+/* ---------- 上面的卡包卡片：不要颜色、整齐排齐 ---------- */
+.planning-page .floor-cards{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill,minmax(188px,1fr));
+  align-items:stretch;
+  gap:8px !important;
+  margin:6px 0 0;
+}
+.planning-page .floor-detail{margin-top:8px;}
+.planning-page .floor-card{
+  height:100%;
+  max-width:none;
+  box-sizing:border-box;
+  position:relative;
+  border:1px solid #2b3546 !important;
+  border-left:1px solid #2b3546 !important;
+  background:linear-gradient(160deg,rgba(20,28,42,.9),rgba(7,10,16,.96)) !important;
+  cursor:pointer;
+  transition:border-color .18s,box-shadow .18s;
+}
+.planning-page .floor-card:hover{
+  border-color:var(--ice) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 12px rgba(90,168,230,.25);
+}
+.planning-page .floor-card__cover{
+  width:32px;
+  height:42px;
+}
+/* 磨砂点阵区：占卡片右边约 42%，整块区域都能点；点它不会打开详情 */
+.floor-card__done{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  z-index:3;
+  width:42%;
+  padding:0;
+  border:none;
+  border-radius:0 7px 7px 0;
+  background:transparent;
+  cursor:pointer;
+  overflow:hidden;
+  transition:background .15s ease,box-shadow .15s ease;
+}
+.floor-card__done:hover{
+  background:rgba(90,168,230,.07);
+  box-shadow:inset 0 0 16px rgba(90,168,230,.10);
+}
+.floor-card__done.is-on{
+  background:transparent;
+  box-shadow:none;
+}
+.floor-card__dots{
+  position:absolute;
+  inset:0;
+  display:block;
+  pointer-events:none;
+  /* 双层错位小点：细、密，像半调网点 / 磨砂点阵 */
+  background-image:
+    radial-gradient(circle,rgba(155,184,210,.42) .55px,transparent .85px),
+    radial-gradient(circle,rgba(155,184,210,.24) .55px,transparent .85px);
+  background-size:4px 4px,4px 4px;
+  background-position:0 0,2px 2px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 32%);
+  mask-image:linear-gradient(to right,transparent 0,#000 32%);
+  transition:opacity .15s ease,filter .15s ease;
+}
+.floor-card__done:hover .floor-card__dots{
+  filter:brightness(1.5);
+}
+.planning-page .floor-card__name{padding-right:0;}
+.planning-page .floor-card.is-done{
+  opacity:.2;
+}
+.planning-page .floor-card.is-done:hover{opacity:.4;}
+
+/* ---------- 楼层范围按钮：对齐原来的规划按钮 / 预设标签 ---------- */
+.floor-band-bar{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:8px 0;
+}
+.floor-band-bar__label{
+  flex:0 0 auto;
+  margin-right:2px;
+  color:#6f8599;
+  font-size:11px;
+  letter-spacing:.18em;
+}
+.floor-band-bar__btns{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.floor-band-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  padding:5px 13px;
+  border:1px solid #254152;
+  border-radius:999px;
+  background:rgba(7,14,21,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  color:#8fb7c9;
+  font-family:LimbusFont,sans-serif;
+  font-size:12px;
+  line-height:1.35;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.floor-band-btn:hover{
+  border-color:#4a8fb0;
+  background:rgba(18,43,58,.9);
+  color:#c9ecff;
+  box-shadow:0 0 10px rgba(90,168,230,.4);
+}
+.floor-band-btn.is-active{
+  border-color:#4a9ac4;
+  background:linear-gradient(180deg,#1c4a66,#0a2030);
+  color:#dff4ff;
+  font-weight:700;
+  box-shadow:0 0 14px rgba(90,168,230,.22),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.floor-table-toggle{
+  appearance:none;
+  -webkit-appearance:none;
+  padding:5px 11px;
+  border:1px solid #254152;
+  border-radius:999px;
+  background:rgba(7,14,21,.75);
+  color:#8fb7c9;
+  font-family:LimbusFont,sans-serif;
+  font-size:12px;
+  line-height:1.35;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.floor-table-toggle:hover{
+  border-color:#4a8fb0;
+  background:rgba(18,43,58,.9);
+  color:#c9ecff;
+  box-shadow:0 0 10px rgba(90,168,230,.4);
+}
+.floor-table-toggle-row{
+  display:flex;
+  justify-content:flex-start;
+  margin-top:10px;
+}
+.floor-table-panel{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px dashed rgba(90,168,230,.18);
+}
+.floor-table-panel .floor-track{margin:0;padding-top:0;border-top:none;}
+
+/* ---------- 楼层轨道图：原表激活格那种深色框 ---------- */
+.floor-track{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin:10px 0 4px;
+  padding-top:10px;
+  border-top:1px dashed rgba(90,168,230,.18);
+}
+.floor-track__head,
+.floor-track__row{
+  display:grid;
+  grid-template-columns:repeat(var(--floor-cols,7),minmax(0,1fr));
+  gap:3px;
+  align-items:stretch;
+}
+.floor-track__head-cell{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  min-height:32px;
+  padding:4px 2px;
+  color:var(--steel);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+  text-align:center;
+}
+.floor-track__head-main{white-space:nowrap;}
+.floor-track__head-main .ft-short{display:none;}
+.floor-track__head-sub{
+  color:#6a7a90;
+  font-size:11px;
+  font-weight:400;
+  white-space:nowrap;
+}
+.floor-track__row{
+  position:relative;
+  min-height:32px;
+  border-radius:6px;
+  background:rgba(7,11,18,.38);
+  cursor:pointer;
+  transition:background .15s;
+}
+.floor-track__row:hover{background:rgba(12,20,32,.62);}
+/* 卡包框：不带花色，深色渐变 + 灰蓝描边；碰上去亮一下；字是卡包名 */
+.floor-track__bar{
+  position:relative;
+  z-index:1;
+  align-self:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:28px;
+  padding:4px;
+  border:1px solid var(--line-hi);
+  border-radius:6px;
+  background:linear-gradient(160deg,#0f1725,#04070b) !important;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.7),0 0 8px rgba(90,168,230,.2);
+  color:var(--text);
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  pointer-events:none;
+  transition:box-shadow .15s,filter .15s;
+}
+.floor-track__row:hover .floor-track__bar{
+  box-shadow:inset 0 0 12px rgba(0,0,0,.5),0 0 16px rgba(90,168,230,.6);
+  filter:brightness(1.15);
+}
+.floor-track__bar-text{
+  flex:0 0 auto;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.floor-track + .floor-detail{margin-top:12px;}
+.floor-detail .pack-detail__header{margin-bottom:12px;}
+
+/* ---------- 手机：短列名、窄表头，仍是一屏宽 ---------- */
+@media (max-width: 768px){
+  .floor-band-bar{gap:6px 8px;margin:7px 0;}
+  .floor-band-bar__label{width:100%;margin:0 0 2px;font-size:12px;}
+  .floor-band-btn{padding:6px 12px;font-size:12px;}
+  .floor-table-toggle{padding:6px 11px;font-size:12px;}
+
+  .planning-page .floor-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px !important;margin-bottom:0;}
+  .planning-page .floor-card{padding:7px 8px !important;gap:8px !important;}
+  .planning-page .floor-card__cover{width:28px;height:37px;}
+  .planning-page .floor-card__name{font-size:13px;margin-bottom:4px;}
+  .planning-page .floor-chip{font-size:10px;padding:2px 6px;}
+
+  .floor-track{margin:8px 0 2px;padding-top:9px;}
+  .floor-track__head-cell{min-height:30px;padding:3px 1px;font-size:10px;}
+  .floor-track__head-main .ft-full,
+  .floor-track__head-sub{display:none;}
+  .floor-track__head-main .ft-short{display:inline;}
+  .floor-track__row{min-height:28px;border-radius:4px;}
+  .floor-track__bar{height:24px;padding:2px;border-radius:5px;font-size:11px;}
+  /* 旧宽表格不再使用 */
+  .floor-table{display:none !important;}
+}
+@media (max-width: 480px){
+  .floor-track__head-cell{font-size:9.5px;min-height:28px;}
+  .floor-track__bar{height:22px;font-size:10px;border-radius:4px;}
+}
+
+/* ---------- 「清除全部」确认框：沿用规划预览框的暗色金属风格 ---------- */
+.plan-confirm-box{
+  width:min(380px,calc(100vw - 28px)) !important;
+  max-width:none !important;
+  padding:20px 22px !important;
+  box-shadow:inset 0 0 48px 12px rgba(0,0,0,.72),0 0 24px rgba(90,168,230,.16),0 20px 60px rgba(0,0,0,.9) !important;
+}
+.plan-confirm-box h3{
+  margin:0 0 8px !important;
+  color:var(--gold-hi) !important;
+  font-size:20px !important;
+  text-shadow:0 0 14px rgba(201,162,39,.35);
+}
+.plan-confirm-box .plan-preview-sub{
+  margin:0 0 16px !important;
+  color:#9fb1c4;
+  font-size:13px;
+  line-height:1.65;
+}
+.plan-confirm-box .plan-preview-actions{gap:10px;margin-top:16px;}
+.plan-confirm-ok{
+  min-width:96px;
+  padding:7px 18px !important;
+  border:1px solid #a54848 !important;
+  border-radius:6px !important;
+  background:linear-gradient(180deg,#5a2020,#2a0c0c) !important;
+  color:#ffb3b3 !important;
+  font-family:LimbusFont,sans-serif;
+  font-size:14px !important;
+  font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 12px rgba(232,112,112,.18) !important;
+  transition:all .15s ease;
+}
+.plan-confirm-ok:hover{
+  border-color:#e07070 !important;
+  background:linear-gradient(180deg,#7a2a2a,#3a1010) !important;
+  color:#fff !important;
+  box-shadow:0 0 16px rgba(232,112,112,.4) !important;
+}
