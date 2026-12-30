@@ -1,0 +1,30 @@
+/* ============================================================
+   skin35.css —— 楼层规划表格：在第 5 层左边、第 10 层右边各画一条淡竖线
+   7 列（第1~4层、第5层、平行叠加6~10层、极限模式11~15层），gap 3px
+   ============================================================ */
+.floor-table-panel .floor-track{
+  position:relative;
+}
+.floor-table-panel .floor-track::before,
+.floor-table-panel .floor-track::after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:1px;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(to bottom,
+    rgba(125,180,220,0) 0%,
+    rgba(125,180,220,.28) 12%,
+    rgba(125,180,220,.28) 88%,
+    rgba(125,180,220,0) 100%);
+}
+/* 第 5 层（第 5 列）左边：列宽 col=(100% - 18px)/7，缝中心 4*col + 10.5px，线宽 1px */
+.floor-table-panel .floor-track::before{
+  left:calc((100% - 18px) / 7 * 4 + 10px);
+}
+/* 平行叠加 6~10 层（第 6 列）右边，也就是第 10 层右边 */
+.floor-table-panel .floor-track::after{
+  left:calc((100% - 18px) / 7 * 6 + 16px);
+}
