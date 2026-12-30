@@ -19,7 +19,7 @@
   top:0;
   right:0;
   bottom:0;
-  width:68%;
+  width:calc(68% + 4.8px);   /* 往左多让一列点阵（4.8px）：第五列起可点 */
   pointer-events:auto;
   cursor:pointer;
   border-radius:0 7px 7px 0;
