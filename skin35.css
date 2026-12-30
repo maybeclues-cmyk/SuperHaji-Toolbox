@@ -1,6 +1,7 @@
 /* ============================================================
    skin35.css —— 楼层规划表格：在第 5 层左边、第 10 层右边各画一条淡竖线
    7 列（第1~4层、第5层、平行叠加6~10层、极限模式11~15层），gap 3px
+   线要压在行底色上面，不然被逐行底色盖住会出现一段一段的色块
    ============================================================ */
 .floor-table-panel .floor-track{
   position:relative;
@@ -12,13 +13,12 @@
   top:0;
   bottom:0;
   width:1px;
-  z-index:0;
+  z-index:2;
   pointer-events:none;
-  background:linear-gradient(to bottom,
-    rgba(125,180,220,0) 0%,
-    rgba(125,180,220,.28) 12%,
-    rgba(125,180,220,.28) 88%,
-    rgba(125,180,220,0) 100%);
+  /* 用实色再整体淡入淡出：半透明叠在行底色上会一段亮一段暗，像色块 */
+  background:#141e2a;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);
 }
 /* 第 5 层（第 5 列）左边：列宽 col=(100% - 18px)/7，缝中心 4*col + 10.5px，线宽 1px */
 .floor-table-panel .floor-track::before{
