@@ -1,9 +1,17 @@
 /* ============================================================
    skin33.css —— 楼层规划：卡包「已走完」只判定右侧清晰点阵区
    点阵左侧 32% 是渐隐，视觉照旧，但不接鼠标/触摸；点那里照常开卡包详情
+   悬停亮起用渐变（透明 → 冷光）铺在判定区上，不再整块硬边变亮
    ============================================================ */
 .floor-card__done{
   pointer-events:none;
+}
+.floor-card__done:hover{
+  background:transparent;
+  box-shadow:none;
+}
+.floor-card__done:hover .floor-card__dots{
+  filter:none;
 }
 .floor-card__done::after{
   content:"";
@@ -14,4 +22,11 @@
   width:68%;
   pointer-events:auto;
   cursor:pointer;
+  border-radius:0 7px 7px 0;
+  background:linear-gradient(to right,rgba(115,190,240,0) 0%,rgba(115,190,240,.045) 32%,rgba(115,190,240,.15) 100%);
+  opacity:0;
+  transition:opacity .2s ease;
+}
+.floor-card__done:hover::after{
+  opacity:1;
 }
