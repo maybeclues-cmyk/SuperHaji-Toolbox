@@ -1,0 +1,57 @@
+/* ============================================================
+   skin34.css —— 悬停面板（#hoverPanel）：图标与字放大
+   合成图标 44 → 60、卡包封面 48 → 64；标签、卡包名、加号跟着大一档
+   ============================================================ */
+body #hoverPanel .recipe-icon-wrapper{
+  width:60px !important;
+  height:60px !important;
+}
+body #hoverPanel .recipe-icon{
+  width:60px !important;
+  height:60px !important;
+}
+body #hoverPanel .recipe-icon-wrapper .recipe-rarity{
+  font-size:25px !important;
+}
+body #hoverPanel .recipe-icon-wrapper .recipe-category{
+  width:auto !important;
+  height:27% !important;
+  right:-2.5% !important;
+  bottom:0 !important;
+}
+body #hoverPanel .recipe-panel__gift-icon{
+  width:64px;
+  height:64px;
+}
+body #hoverPanel .recipe-panel__pack-img{
+  width:64px;
+  height:64px;
+}
+body #hoverPanel .recipe-panel__label{
+  font-size:16px;
+  margin:10px 0 8px;
+}
+body #hoverPanel .recipe-panel__plus{
+  font-size:20px;
+}
+body #hoverPanel .recipe-panel__pick{
+  font-size:16px;
+  padding:3px 8px;
+}
+body #hoverPanel .recipe-panel__gift-name{
+  font-size:18px;
+}
+body #hoverPanel .recipe-panel__pack-name{
+  font-size:17px;
+}
+body #hoverPanel .recipe-panel__packs{
+  gap:10px;
+}
+body #hoverPanel .recipe-panel__pack-item{
+  gap:10px;
+  padding:4px 8px 4px 4px;
+}
+body #hoverPanel .recipe-panel__list{
+  gap:8px;
+  margin-bottom:4px;
+}

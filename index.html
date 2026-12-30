@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="skin31.css?v=20261229y">
 <link rel="stylesheet" href="skin32.css?v=20261230d">
 <link rel="stylesheet" href="skin33.css?v=20261230e">
+<link rel="stylesheet" href="skin34.css?v=20261230a">
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
@@ -418,7 +419,7 @@ const packsOf = id => {
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v82';
-const PAGE_VER = '29m';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '29n';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -624,7 +625,7 @@ function cardHtml(g){
   </div>`;
 }
 let hoverTimer = null;
-function hideHoverSoon(){ clearTimeout(hoverTimer); hoverTimer = setTimeout(()=>{ const p=$('hoverPanel'); if(p) p.classList.remove('open'); }, 160); }
+function hideHoverSoon(){ clearTimeout(hoverTimer); hoverTimer = setTimeout(()=>{ const p=$('hoverPanel'); if(p) p.classList.remove('open'); }, 1500); }
 function keepHover(){ clearTimeout(hoverTimer); }
 function bindCards(root){
   root.querySelectorAll('.gift-card[data-id]').forEach(el=>{
@@ -668,6 +669,19 @@ function showHover(id){
     ${recs.map(rr=>{ const pick=pickHtml(rr); return `<div class="recipe-panel__list">${(rr.materialIds||[]).map(matHtml).join('<span class="recipe-panel__plus">+</span>')}${pick?`<span class="recipe-panel__plus">+</span>${pick}`:''}</div>`; }).join('')}
     ${usedIn.map(rr=>{const res=giftById(rr.resultId);return `<div class="recipe-panel__list"><span class="recipe-panel__gift-name">可合成 </span>${res?recipeIcon(res):esc(rr.resultId)}</div>`}).join('')}`:''}
     ${pk.length?`<div class="recipe-panel__label">所属卡包</div><div class="recipe-panel__packs">${pk.map(n=>{const p=S.packs.find(x=>x.name===n);return `<div class="recipe-panel__pack-item">${p&&p.imageKey?`<img class="recipe-panel__pack-img" src="${coverSrc(p)}" onerror="this.style.display='none'">`:''}<span class="recipe-panel__pack-name">${esc(n)}${isRep(g)?' 复刻':''}</span></div>`}).join('')}</div>`:''}`;
+  /* 悬浮窗里的饰品图标也要能点开详情（以前只重画了 innerHTML，没绑事件） */
+  panel.querySelectorAll('.recipe-icon-wrapper[data-id]').forEach(el=>{
+    const gid = el.dataset.id;
+    el.onclick = ev => {
+      ev.stopPropagation();
+      try { triggerGiftBgm(giftById(gid)); } catch(e) {}
+      clearTimeout(hoverTimer);
+      panel.classList.remove('open');
+      openGift(gid);
+    };
+    el.oncontextmenu = ev => { ev.preventDefault(); openCtx(gid, ev.clientX, ev.clientY); };
+    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} keepHover(); };
+  });
   panel.classList.add('open');
 }
 
