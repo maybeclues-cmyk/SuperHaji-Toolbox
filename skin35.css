@@ -22,9 +22,9 @@
 }
 /* 第 5 层（第 5 列）左边：列宽 col=(100% - 18px)/7，缝中心 4*col + 10.5px，线宽 1px */
 .floor-table-panel .floor-track::before{
-  left:calc((100% - 18px) / 7 * 4 + 10px);
+  left:var(--rule-left, calc((100% - 18px) / 7 * 4 + 10px));
 }
 /* 平行叠加 6~10 层（第 6 列）右边，也就是第 10 层右边 */
 .floor-table-panel .floor-track::after{
-  left:calc((100% - 18px) / 7 * 6 + 16px);
+  left:var(--rule-right, calc((100% - 18px) / 7 * 6 + 16px));
 }

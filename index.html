@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="skin32.css?v=20261230d">
 <link rel="stylesheet" href="skin33.css?v=20261230e">
 <link rel="stylesheet" href="skin34.css?v=20261230a">
-<link rel="stylesheet" href="skin35.css?v=20261231b">
+<link rel="stylesheet" href="skin35.css?v=20261231c">
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
@@ -420,7 +420,7 @@ const packsOf = id => {
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v82';
-const PAGE_VER = '29q';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '29r';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -1045,6 +1045,25 @@ function floorTrackHtml(packs, rows){
   return `<div class="floor-track" style="--floor-cols:${rows.length}">${head}${rowsHtml}</div>`;
 }
 
+/* 竖线按设备像素对齐：不同缩放/DPR 下两根线的边缘落点一致，免得一根被抗锯齿摊宽 */
+function snapFloorRules(){
+  document.querySelectorAll('.floor-table-panel .floor-track').forEach(t=>{
+    const cells = [...t.querySelectorAll('.floor-track__head-cell')];
+    if(cells.length < 7) return;
+    const tr = t.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const gapStart = (a, b) => {
+      const ra = cells[a].getBoundingClientRect(), rb = cells[b].getBoundingClientRect();
+      const center = (ra.right + rb.left) / 2;
+      const snapped = Math.round((center - 0.5) * dpr) / dpr;
+      return (snapped - tr.left) + 'px';
+    };
+    t.style.setProperty('--rule-left', gapStart(3, 4));
+    t.style.setProperty('--rule-right', gapStart(5, 6));
+  });
+}
+addEventListener('resize', snapFloorRules);
+
 function floorDetailHtml(){
   const id = S.planPick;
   const p = id ? packById(id) : null;
@@ -1322,6 +1341,7 @@ function renderPlan(){
       window.scrollTo(0, y);
     };
   });
+  snapFloorRules();
 }
 
 /* ---------- BGM ---------- */
