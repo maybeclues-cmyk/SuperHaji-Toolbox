@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="skin33.css?v=20261230e">
 <link rel="stylesheet" href="skin34.css?v=20261230a">
 <link rel="stylesheet" href="skin35.css?v=20261231c">
-<link rel="stylesheet" href="skin36.css?v=20261231a">
+<link rel="stylesheet" href="skin36.css?v=20261231b">
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
@@ -421,7 +421,7 @@ const packsOf = id => {
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v82';
-const PAGE_VER = '29x';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '29y';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -681,7 +681,6 @@ function showHover(id){
   const panel = $('hoverPanel');
   if(!recs.length && !usedIn.length && !pk.length){ panel.classList.remove('open'); return; }
   panel.innerHTML = `
-    <button class="recipe-panel__close" onclick="document.getElementById('hoverPanel').classList.remove('open')">×</button>
     ${(recs.length||usedIn.length)?`<div class="recipe-panel__label">合成方式</div>
     ${recs.map(rr=>{ const pick=pickHtml(rr); return `<div class="recipe-panel__list">${(rr.materialIds||[]).map(matHtml).join('<span class="recipe-panel__plus">+</span>')}${pick?`<span class="recipe-panel__plus">+</span>${pick}`:''}</div>`; }).join('')}
     ${usedIn.map(rr=>{const res=giftById(rr.resultId);return `<div class="recipe-panel__list"><span class="recipe-panel__gift-name">可合成 </span>${res?recipeIcon(res):esc(rr.resultId)}</div>`}).join('')}`:''}
@@ -700,7 +699,7 @@ function showHover(id){
     el.oncontextmenu = ev => { ev.preventDefault(); openCtx(gid, ev.clientX, ev.clientY); };
     el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} enterHoverPanel(); };
   });
-  panel.querySelectorAll('.recipe-panel__list,.recipe-panel__close').forEach(el=>{
+  panel.querySelectorAll('.recipe-panel__list').forEach(el=>{
     el.onmouseenter = enterHoverPanel;
   });
   panel.classList.add('open');

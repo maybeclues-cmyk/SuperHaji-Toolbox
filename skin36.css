@@ -1,12 +1,14 @@
 /* ============================================================
    skin36.css —— 悬浮窗不再挡路
-   只有「合成方式」那块内容和关闭钮接鼠标、留旧窗；
+   只有「合成方式」那块内容接鼠标、留旧窗；
    其余（空白底子、所属卡包区、标签）一律穿透，鼠标压在上面算碰到底下的饰品
    ============================================================ */
 #hoverPanel{
   pointer-events:none;
 }
-#hoverPanel > .recipe-panel__close,
+body #hoverPanel{
+  padding-top:16px;   /* × 去掉了，不必再为它留 38px 顶空 */
+}
 #hoverPanel .recipe-panel__list,
 #hoverPanel .recipe-icon-wrapper[data-id]{
   pointer-events:auto;
