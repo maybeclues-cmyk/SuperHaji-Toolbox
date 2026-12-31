@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="skin33.css?v=20261230e">
 <link rel="stylesheet" href="skin34.css?v=20261230a">
 <link rel="stylesheet" href="skin35.css?v=20261231c">
+<link rel="stylesheet" href="skin36.css?v=20261231a">
 <style>
 body{margin:0}
 .gift-card{cursor:pointer}
@@ -420,7 +421,7 @@ const packsOf = id => {
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v82';
-const PAGE_VER = '29t';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '29u';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -625,9 +626,24 @@ function cardHtml(g){
     ${catOf(g)!=='泛用'&&catBadgeImg(catOf(g))?`<img class="gift-card__category" src="${catBadgeImg(catOf(g))}">`:''}
   </div>`;
 }
-let hoverTimer = null;
+let hoverTimer = null;       // 鼠标离开后多久收起悬浮窗（0.7s）
+let hoverShowTimer = null;   // 鼠标在同一件上停多久才弹窗（0.2s）
+let hoverPendingId = null;
+const HOVER_SHOW_DELAY = 200;
 function hideHoverSoon(){ clearTimeout(hoverTimer); hoverTimer = setTimeout(()=>{ const p=$('hoverPanel'); if(p) p.classList.remove('open'); }, 700); }
 function keepHover(){ clearTimeout(hoverTimer); }
+function cancelHoverIntent(){ clearTimeout(hoverShowTimer); hoverShowTimer = null; hoverPendingId = null; }
+function scheduleHover(id){
+  cancelHoverIntent();
+  keepHover();
+  hoverPendingId = String(id);
+  hoverShowTimer = setTimeout(()=>{
+    const gid = hoverPendingId;
+    hoverShowTimer = null; hoverPendingId = null;
+    if(gid) showHover(gid);
+  }, HOVER_SHOW_DELAY);
+}
+function enterHoverPanel(){ cancelHoverIntent(); keepHover(); }
 function bindCards(root){
   root.querySelectorAll('.gift-card[data-id]').forEach(el=>{
     const id = el.dataset.id;
@@ -636,8 +652,8 @@ function bindCards(root){
       openGift(id);
     };
     el.oncontextmenu = ev => { ev.preventDefault(); openCtx(id, ev.clientX, ev.clientY); };
-    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} keepHover(); showHover(id); };
-    el.onmouseleave = () => hideHoverSoon();
+    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} scheduleHover(id); };
+    el.onmouseleave = () => { cancelHoverIntent(); hideHoverSoon(); };
   });
   /* 事件结果里的饰品也能直接点开同一张详情；整行不绑，免得一行多个饰品时点不准 */
   root.querySelectorAll('.pack-events__gift[data-gift-id]').forEach(el=>{
@@ -651,7 +667,7 @@ function bindCards(root){
   const panel = $('hoverPanel');
   if(panel && !panel.dataset.hoverBound){
     panel.dataset.hoverBound = '1';
-    panel.onmouseenter = keepHover;
+    panel.onmouseenter = enterHoverPanel;
     panel.onmouseleave = hideHoverSoon;
   }
 }
@@ -676,12 +692,16 @@ function showHover(id){
     el.onclick = ev => {
       ev.stopPropagation();
       try { triggerGiftBgm(giftById(gid)); } catch(e) {}
+      cancelHoverIntent();
       clearTimeout(hoverTimer);
       panel.classList.remove('open');
       openGift(gid);
     };
     el.oncontextmenu = ev => { ev.preventDefault(); openCtx(gid, ev.clientX, ev.clientY); };
-    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} keepHover(); };
+    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} enterHoverPanel(); };
+  });
+  panel.querySelectorAll('.recipe-panel__list,.recipe-panel__packs,.recipe-panel__close').forEach(el=>{
+    el.onmouseenter = enterHoverPanel;
   });
   panel.classList.add('open');
 }
@@ -916,13 +936,13 @@ function renderRecipes(){
   $('app').querySelectorAll('.recipe-icon-wrapper[data-id]').forEach(el=>{
     el.onclick = () => openGift(el.dataset.id);
     el.oncontextmenu = ev => { ev.preventDefault(); openCtx(el.dataset.id, ev.clientX, ev.clientY); };
-    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} if(desktop){ keepHover(); showHover(el.dataset.id); } };
-    if(desktop) el.onmouseleave = () => hideHoverSoon();
+    el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} if(desktop){ scheduleHover(el.dataset.id); } };
+    if(desktop) el.onmouseleave = () => { cancelHoverIntent(); hideHoverSoon(); };
   });
   const hp = $('hoverPanel');
   if(desktop && hp && !hp.dataset.recHoverBound){
     hp.dataset.recHoverBound = '1';
-    hp.addEventListener('mouseenter', keepHover);
+    hp.addEventListener('mouseenter', enterHoverPanel);
     hp.addEventListener('mouseleave', hideHoverSoon);
   }
 }
