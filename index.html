@@ -431,8 +431,8 @@ const packsOf = id => {
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v88';
-const PAGE_VER = '30e';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v89';
+const PAGE_VER = '30f';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -1026,7 +1026,7 @@ function selectedPacks(){
 const sortedFloorPacks = packs => packs.filter(p=>packFloors(p).length>0).slice().sort((a,b)=>packAvgFloor(a)-packAvgFloor(b));
 function floorGridHtml(packs){
   const withF = sortedFloorPacks(packs);
-  if(!withF.length) return '<div class="floor-detail__empty">还没有选中带楼层的卡包</div>';
+  if(!withF.length) return '<div class="floor-detail__empty">卡包必须拥有饰品。因此，一旦卡包被挑选，那么即便那里没有饰品，也必须有饰品存在</div>';
 
   const band = currentFloorBand();
   const bandPacks = withF.filter(p=>packFloors(p).some(f=>inFloorBand(f,band)));
