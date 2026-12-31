@@ -1,14 +1,13 @@
 /* ============================================================
    skin36.css —— 悬浮窗不再挡路
-   空白底子不接鼠标：鼠标压在上面，算碰到底下的饰品
-   只有真正能看/能点的内容（关闭钮、合成方式列表、所属卡包区）接鼠标
+   只有「合成方式」那块内容和关闭钮接鼠标、留旧窗；
+   其余（空白底子、所属卡包区、标签）一律穿透，鼠标压在上面算碰到底下的饰品
    ============================================================ */
 #hoverPanel{
   pointer-events:none;
 }
 #hoverPanel > .recipe-panel__close,
 #hoverPanel .recipe-panel__list,
-#hoverPanel .recipe-panel__packs,
 #hoverPanel .recipe-icon-wrapper[data-id]{
   pointer-events:auto;
 }

@@ -421,7 +421,7 @@ const packsOf = id => {
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
 const DATA_VER = 'v82';
-const PAGE_VER = '29u';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const PAGE_VER = '29x';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -627,9 +627,9 @@ function cardHtml(g){
   </div>`;
 }
 let hoverTimer = null;       // 鼠标离开后多久收起悬浮窗（0.7s）
-let hoverShowTimer = null;   // 鼠标在同一件上停多久才弹窗（0.2s）
+let hoverShowTimer = null;   // 鼠标在同一件上停多久才弹窗（0.03s）
 let hoverPendingId = null;
-const HOVER_SHOW_DELAY = 200;
+const HOVER_SHOW_DELAY = 30;
 function hideHoverSoon(){ clearTimeout(hoverTimer); hoverTimer = setTimeout(()=>{ const p=$('hoverPanel'); if(p) p.classList.remove('open'); }, 700); }
 function keepHover(){ clearTimeout(hoverTimer); }
 function cancelHoverIntent(){ clearTimeout(hoverShowTimer); hoverShowTimer = null; hoverPendingId = null; }
@@ -700,7 +700,7 @@ function showHover(id){
     el.oncontextmenu = ev => { ev.preventDefault(); openCtx(gid, ev.clientX, ev.clientY); };
     el.onmouseenter = () => { try { playSfx('DI'); } catch(e) {} enterHoverPanel(); };
   });
-  panel.querySelectorAll('.recipe-panel__list,.recipe-panel__packs,.recipe-panel__close').forEach(el=>{
+  panel.querySelectorAll('.recipe-panel__list,.recipe-panel__close').forEach(el=>{
     el.onmouseenter = enterHoverPanel;
   });
   panel.classList.add('open');
