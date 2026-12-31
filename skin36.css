@@ -5,9 +5,8 @@
    ============================================================ */
 #hoverPanel{
   pointer-events:none;
-}
-body #hoverPanel{
-  padding-top:16px;   /* × 去掉了，不必再为它留 38px 顶空 */
+  /* 顶部 38px 留白不能收：导航栏高 83px、z-index 更高，它的底部阴影会压到标题上 */
+  padding-top:38px;
 }
 #hoverPanel .recipe-panel__list,
 #hoverPanel .recipe-icon-wrapper[data-id]{
