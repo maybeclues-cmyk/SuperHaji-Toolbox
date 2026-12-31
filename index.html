@@ -111,12 +111,22 @@ body{margin:0}
 .pack-events__opt{color:#9c8a72}
 .pack-events__arrow{color:#6f5c44}
 .pack-events__gifts{display:inline-flex;flex-wrap:wrap;gap:10px}
+.pack-events__gifts .pack-events__gift{color:#d8c39b;font-weight:600}
 .pack-events__gift{display:inline-flex;align-items:center;gap:4px;padding:2px 5px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .pack-events__gift:hover{background:rgba(90,168,230,.16);color:var(--ice-hi)}
 .pack-events__gift:focus-visible{outline:2px solid #c9a35a;outline-offset:1px}
 .pack-events__gift img{width:30px;height:30px;border-radius:4px}.pack-events__slash{color:#6f5c44;margin:0 4px;font-size:13px}
-.pack-events__cost{display:inline-flex;align-items:baseline;gap:4px;color:#e0b96a;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pack-events__cost b{color:#b7a27b;font-size:12px;font-weight:600}
+.pack-events__cost{display:inline-flex;align-items:center;gap:3px;color:#e0b96a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pack-events__cost-chance{color:#b7a27b;font-size:12px;font-weight:600}
+.pack-events__cost-get{color:#c6ad7e;font-size:13px}
+.pack-events__cost-num{color:#f0cf8a;font-weight:600;letter-spacing:.2px}
+.pack-events__cost-icon{width:15px;height:15px;object-fit:contain;flex:0 0 auto;vertical-align:middle;filter:drop-shadow(0 0 2px rgba(255,170,60,.25))}
+.pack-events__cost-unit{color:#c6ad7e;font-size:13px}
+.pack-events__need{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;color:#b79a5b;font-size:13px;white-space:nowrap}
+.pack-events__need-label{color:#9f8449;font-size:12px;letter-spacing:.3px}
+.pack-events__need .pack-events__gift{color:#b79a5b}
+.pack-events__need-text{color:#b79a5b}
+.pack-events__need--consume,.pack-events__need--consume .pack-events__need-label,.pack-events__need--consume .pack-events__gift{color:#e05a4f}
 .recipe-pick{display:inline-flex;align-items:center;gap:3px;border:1px dashed #6f5c44;border-radius:8px;padding:3px 7px;margin:0 4px}
 .recipe-pick__icon{width:28px;height:28px;border-radius:4px;opacity:.95}
 .recipe-pick__label{font-size:11px;color:#d8c39c;margin-left:5px;white-space:nowrap}
@@ -421,8 +431,8 @@ const packsOf = id => {
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v84';
-const PAGE_VER = '30a';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v87';
+const PAGE_VER = '30e';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -860,19 +870,22 @@ function packEventsFor(packName){
     const k = (r.tab || '') + '|' + (r.title || '');
     if (!m.has(k)) m.set(k, { tab: r.tab || '', title: r.title || '', gifts: [], costs: [], pickOne: false });
     if (r.pickOne) m.get(k).pickOne = true;
+    if (r.need) m.get(k).need = r.need;
     if (r.gift) m.get(k).gifts.push(r.gift);
     if (r.cost != null) m.get(k).costs.push({ amount: r.cost, chance: r.chance || '' });
   }
   return `<div class="pack-events">
     <div class="pack-events__label">事件</div>
-    <div class="pack-events__src">数据来自灰机wiki</div>
+    <div class="pack-events__src">StaticData（2026-12-31）</div>
     <ul class="pack-events__list">${[...byEv.entries()].map(([ev, v])=>{
       const body = v.tree ? eventTree(v.tree, 0) : `<ul class="pack-events__opts">${[...v.opts.values()].map(o=>{
         const gifts = o.gifts.map(giftChip).join(o.pickOne ? '<span class="pack-events__slash">/</span>' : '');
-        const costs = (o.costs||[]).map(c=>`<span class="pack-events__cost">${c.chance?`<b>${esc(c.chance)}</b>`:''}<span>${esc(c.amount)} 经费</span></span>`).join('<span class="pack-events__slash">/</span>');
+        const costs = (o.costs||[]).map(c=>`<span class="pack-events__cost">${c.chance?`<span class="pack-events__cost-chance">${esc(c.chance)}</span>`:''}<span class="pack-events__cost-get">获得</span><span class="pack-events__cost-num">${esc(c.amount)}</span><img class="pack-events__cost-icon" src="cost-icon.png" alt="" onerror="this.style.display='none'"><span class="pack-events__cost-unit">经费</span></span>`).join('<span class="pack-events__slash">/</span>');
         const rewards = gifts + (gifts && costs ? '<span class="pack-events__slash">/</span>' : '') + costs;
+        const need = o.need ? `<span class="pack-events__need${o.need.label === '消耗' ? ' pack-events__need--consume' : ''}"><span class="pack-events__need-label">${esc(o.need.label || '持有')}</span>${o.need.text ? `<span class="pack-events__need-text">${esc(o.need.text)}</span>` : (o.need.gift ? giftChip(o.need.gift) : (o.need.gifts || []).map(giftChip).join(`<span class="pack-events__slash">${o.need.any ? '或' : '/'}</span>`))}</span>` : '';
         return `<li class="pack-events__row">
         <span class="pack-events__opt">${esc(o.tab)}${o.title?' · '+esc(o.title):''}</span>
+        ${need}
         ${rewards?`<span class="pack-events__arrow">→</span><span class="pack-events__gifts">${rewards}</span>`:''}
       </li>`;
       }).join('')}</ul>`;
@@ -1236,7 +1249,7 @@ function renderPlan(){
         <input type="file" id="planMergeFile" accept=".json,application/json" style="display:none">
       </div>
       <div class="plan-presets"><span class="plan-presets__label">预设</span><div class="plan-presets__list">${(S.planPresets||[]).map((pr,i)=>`<button class="plan-preset plan-preset--${PLAN_PRESET_THEME[pr.name]||'default'}" data-preset="${i}" title="预览并加入「${esc(pr.name)}」">${esc(pr.name)}</button>`).join('')}</div></div>
-      ${(groups.filter(g=>g.gifts.length).map(gr=>`<div class="selected-group">${gr.gifts.map(g=>`<div class="selected-item" data-id="${g.id}">${cardHtml(g)}<button class="selected-item__remove" data-remove="${g.id}">×</button></div>`).join('')}</div>`).join('')) || '<div class="selected-list__empty">还没选饰品，去图鉴点卡片「加入规划」</div>'}
+      ${(groups.filter(g=>g.gifts.length).map(gr=>`<div class="selected-group">${gr.gifts.map(g=>`<div class="selected-item" data-id="${g.id}">${cardHtml(g)}<button class="selected-item__remove" data-remove="${g.id}">×</button></div>`).join('')}</div>`).join('')) || '<div class="selected-list__empty">所有为保存应被保存的饰品而进行的「加入规划」行为，都在这个页面中被妥善地保存着</div>'}
     </div>
     <div class="planning-page__section" id="floorSection">
       <h3 class="section-title">楼层分布</h3>

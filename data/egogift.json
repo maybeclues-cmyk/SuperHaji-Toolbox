@@ -7592,6 +7592,23 @@
 "rarity": "IV"
 },
 {
+"id": 9271,
+"name": "黑兽丸 - 卯",
+"category": "破裂",
+"descriptions": {
+"base": "属于黑兽 - 卯的人格首次登场时，1回合内使其最小速度值固定为10(若最小速度值不低于10，则不会触发该效果)\n\n自身带有[LegStrength]时，使自身基础技能的拼点威力+1，造成的伤害+10%",
+"plus": "",
+"double_plus": ""
+},
+"simple_descriptions": {
+"base": "黑兽-卯专属 速度固定 拼点威力与伤害增加",
+"plus": "",
+"double_plus": ""
+},
+"rarity": "II",
+"label": "复刻"
+},
+{
 "id": 9283,
 "name": "奉纳的雪茄",
 "category": "震颤",
