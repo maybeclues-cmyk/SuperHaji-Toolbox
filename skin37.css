@@ -1,0 +1,47 @@
+/* ============================================================
+   skin37.css —— 合成方式页按图鉴分类；悬浮窗里的「任选」也显示图标
+   ============================================================ */
+
+/* 合成页顶部分类条：和图鉴同款，紧贴下面的合成列表 */
+.recipe-page > .filter-bar{
+  margin: 0 0 12px;
+}
+.filter-btn[data-recipe-cat="全部"]{
+  margin-left: 14px;
+}
+.recipe-page > .recipe-list{
+  padding-top: 10px !important;
+}
+.recipe-empty{
+  padding: 24px 8px;
+  text-align: center;
+  color: #8f9bad;
+  font-size: 14px;
+  letter-spacing: .5px;
+}
+
+/* 悬浮窗（460px 宽）：任选图标比合成页略收一点，跟 60px 的合成图标排成一行 */
+#hoverPanel .recipe-pick{
+  margin: 0;
+  padding: 3px 6px;
+  gap: 2px;
+}
+.recipe-panel__pick-step{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#hoverPanel .recipe-pick__icon{
+  width: 26px;
+  height: 26px;
+}
+#hoverPanel .recipe-pick__label{
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+@media (max-width: 768px){
+  .filter-btn[data-recipe-cat="全部"]{
+    margin-left: 6px;
+  }
+}
