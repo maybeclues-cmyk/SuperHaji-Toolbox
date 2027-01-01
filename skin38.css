@@ -1,0 +1,15 @@
+/* ============================================================
+   skin38.css —— 事件奖励行：斜杠跟图标/文字垂直居中
+   问题：.pack-events__gifts 是 inline-flex，默认 align-items:stretch；
+   「/」夹在两个带 30px 图标的饰品中间时被拉成 30px 高，文字贴在顶上看像飞了。
+   ============================================================ */
+
+.pack-events__gifts{
+  align-items: center;
+}
+.pack-events__slash{
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  line-height: 1;
+}
