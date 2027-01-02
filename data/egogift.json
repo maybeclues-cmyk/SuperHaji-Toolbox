@@ -6736,7 +6736,7 @@
 "label": "复刻"
 },
 {
-"id": 9815,
+"id": 9272,
 "name": "暗中行动",
 "category": "破裂",
 "descriptions": {
@@ -7207,7 +7207,7 @@
 "label": "复刻"
 },
 {
-"id": 9845,
+"id": 9269,
 "name": "登场专用音响",
 "category": "打击",
 "descriptions": {
@@ -7224,7 +7224,7 @@
 "label": "复刻"
 },
 {
-"id": 9846,
+"id": 9270,
 "name": "幼兄·登场",
 "category": "打击",
 "descriptions": {
@@ -7241,7 +7241,7 @@
 "label": "复刻"
 },
 {
-"id": 9848,
+"id": 9252,
 "name": "钉与锤",
 "category": "流血",
 "descriptions": {
@@ -7337,7 +7337,7 @@
 "rarity": "V"
 },
 {
-"id": 80001,
+"id": 9279,
 "name": "无纹的刀镡",
 "category": "斩击",
 "descriptions": {
@@ -7354,7 +7354,7 @@
 "rarity": "I"
 },
 {
-"id": 81030,
+"id": 9273,
 "name": "赤红纠缠的蜘蛛巢",
 "category": "泛用",
 "descriptions": {
@@ -7371,7 +7371,7 @@
 "rarity": "III"
 },
 {
-"id": 81712,
+"id": 9251,
 "name": "燃烧的命运",
 "category": "烧伤",
 "descriptions": {
@@ -7388,7 +7388,7 @@
 "rarity": "IV"
 },
 {
-"id": 81861,
+"id": 9276,
 "name": "白瓷砚滴",
 "category": "泛用",
 "descriptions": {
@@ -7405,7 +7405,7 @@
 "rarity": "III"
 },
 {
-"id": 81958,
+"id": 9275,
 "name": "N公司定格小队的包",
 "category": "流血",
 "descriptions": {
@@ -7422,7 +7422,7 @@
 "rarity": "II"
 },
 {
-"id": 82089,
+"id": 9254,
 "name": "再来一杯！",
 "category": "泛用",
 "descriptions": {
@@ -7439,7 +7439,7 @@
 "rarity": "IV"
 },
 {
-"id": 83253,
+"id": 9255,
 "name": "拍手啪啪！",
 "category": "震颤",
 "descriptions": {
@@ -7456,7 +7456,7 @@
 "rarity": "IV"
 },
 {
-"id": 83340,
+"id": 9277,
 "name": "菖蒲剑",
 "category": "斩击",
 "descriptions": {
@@ -7473,7 +7473,7 @@
 "rarity": "II"
 },
 {
-"id": 83851,
+"id": 9274,
 "name": "捕绳",
 "category": "呼吸法",
 "descriptions": {
@@ -7490,7 +7490,7 @@
 "rarity": "III"
 },
 {
-"id": 86603,
+"id": 9250,
 "name": "量产型K公司安瓿",
 "category": "泛用",
 "descriptions": {
@@ -7507,7 +7507,7 @@
 "rarity": "IV"
 },
 {
-"id": 86992,
+"id": 9282,
 "name": "翼形蜡烛",
 "category": "烧伤",
 "descriptions": {
@@ -7524,7 +7524,7 @@
 "rarity": "III"
 },
 {
-"id": 88643,
+"id": 9278,
 "name": "粉碎的木制刑具",
 "category": "斩击",
 "descriptions": {
@@ -7541,7 +7541,7 @@
 "rarity": "II"
 },
 {
-"id": 89048,
+"id": 9253,
 "name": "旋转木马模型",
 "category": "流血",
 "descriptions": {
@@ -7558,7 +7558,7 @@
 "rarity": "IV"
 },
 {
-"id": 89877,
+"id": 9280,
 "name": "本国剑谱",
 "category": "斩击",
 "descriptions": {

@@ -1,230 +1,5 @@
 {
- "customGifts": [
-  {
-   "id": 81712,
-   "name": "燃烧的命运",
-   "category": "烧伤",
-   "descriptions": {
-    "base": "与带有[Combustion]的目标拼点胜利时，以(20+(暴怒共鸣数×10))%的概率触发目标的[Combustion]1次，并使目标的[Combustion]层数减少1层(每回合最多4次)\n- 若目标的[Combustion]强度不低于90级，则100%概率触发以上效果(若是集中遭遇战，则改为以部位判定)",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 89048,
-   "name": "旋转木马模型",
-   "category": "流血",
-   "descriptions": {
-    "base": "首个回合开始时，获得300层[BloodDinner]\n令[Laceration]效果生成的[BloodDinner]变为2倍\n使用消耗[BloodDinner]的技能时，在该技能攻击后额外消耗相应层数的[BloodDinner]\n[属于拉·曼却领的人格专属]\n属于拉·曼却领的人格参战时，根据人格触发以下效果\n- 拉·曼却领 总督 堂吉诃德：获得15层[Hardblood]\n- 拉·曼却领 公主 罗佳：获得15层[BloomingThorns]\n- 拉·曼却领 神父 格里高尔：获得15层[BloodyHand]\n- 拉·曼却领 理发师 奥提斯：获得15层[BloodScissorScars]\n- 拉·曼却领 王子 默尔索：获得3层[BloodArmorCasting]\n\n[拉·曼却领 总督 堂吉诃德专属]\n- 除自身以外每有1名属于拉·曼却领的人格，使拉·曼却领 总督 堂吉诃德的基础技能的最终威力+1，造成的伤害+30%(最多+4；最多+120%；包括待命人员，包括阵亡的单位，不包括未编入的单位)",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 82089,
-   "name": "再来一杯！",
-   "category": "泛用",
-   "descriptions": {
-    "base": "消耗[Vibration]层数或[Charge]层数的基础技能造成的伤害+20%(包括特殊充能，不包括固定强度的特殊充能)\n通过基础技能消耗[Vibration]层数或[Charge]层数时，该技能结束时对自身重新施加相当于消耗层数一半的[Vibration]层数或[Charge]层数(最少1层，向下取整；包括特殊充能，不包括固定强度的特殊充能)",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 86603,
-   "name": "量产型K公司安瓿",
-   "category": "泛用",
-   "descriptions": {
-    "base": "[第1顺位人格专属]\n关卡开始时，使自身获得1层[KAmpouleA1C94TH]",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 81030,
-   "name": "赤红纠缠的蜘蛛巢",
-   "category": "泛用",
-   "descriptions": {
-    "base": "每有 1 名友方人格阵亡，使全体友方单位增加 1 级攻击等级与 1 级防御等级 (最多 10 级)\n编入蜘蛛巢之刃 良秀时，除蜘蛛巢之刃 良秀以外的人格阵亡时不会在通过关卡后复活 (头目与隐藏节点)\n\n[第 1 顺位人格专属]\n回合开始时，若除自身以外的全体友方单位均阵亡，则使自身获得 [Tornbutterfly]\n[蜘蛛巢之刃 良秀专属]\n自身在战斗中首次登场时，每有 1 名属于蜘蛛巢的友方人格阵亡，使自身获得 5 层 地彗星刀\n每有 2 名属于蜘蛛巢的友方人格阵亡，使自身的最终威力 + 1，硬币威力 + 1，造成的伤害 + 10%(分别最多 + 3 与 + 30%)\n除蜘蛛巢之刃 良秀以外的全体友方单位均阵亡时，所有选项变动值 + 12\n",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 83253,
-   "name": "拍手啪啪！",
-   "category": "震颤",
-   "descriptions": {
-    "base": "使敌方单位增加[Vibration]强度，对敌方单位施加[Vibration]层数或对敌方单位施加特殊震颤的基础技能拼点胜利时，随机使目标以以下的特殊震颤[FusionVibration]\n(每回合最多1次)\n- [VibrationIgnition]\n- [VibrationBleeding]\n- [VibrationEcho]\n- [VibrationCollapse]\n- [VibrationChain]",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 83851,
-   "name": "捕绳",
-   "category": "呼吸法",
-   "descriptions": {
-    "base": "暴击命中敌方单位时，下回合对其施加1层[Binding](每回合最多2次)\n技能命中带有[Binding]的敌方单位时，使自身增加1级[Breath]强度(每回合每名人格最多2次)\n回合开始时，对带有[Laceration]的全体敌方单位施加层数相当于其[Binding]层数的[AttackDown](最多5层)\n回合开始时，若全体敌方单位(若是集中遭遇战，则改为以部位判定)均带有[Binding]，则使全体友方单位增加3级[Breath]强度",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 81958,
-   "name": "N公司定格小队的包",
-   "category": "流血",
-   "descriptions": {
-    "base": "增加[Laceration]强度，施加[Laceration]层数或施加特殊流血的技能命中敌方单位时，对其施加1层[NailPersonality](每个技能最多1次)\n对带有[NailPersonality]的敌方单位触发[VibrationExplosion]时，下回合对其施加2层[Binding](每回合最多3次)",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 81861,
-   "name": "白瓷砚滴",
-   "category": "泛用",
-   "descriptions": {
-    "base": "友方人格获得[AidDefense]时，使其获得2层[AttackDmgUp]与2层[Protection]\n[第1顺位友方单位专属]\n回合结束时，下回合使自身获得2层[Agility]\n若人格的速度值高于敌方单位，则速度值每相差1点，使该人格造成的伤害+3%(最多+30%)",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 83340,
-   "name": "菖蒲剑",
-   "category": "斩击",
-   "descriptions": {
-    "base": "若友方单位在本回合未受到敌方单位攻击，则下回合使该友方单位获得1层[SlashDamageUp]\n友方单位受到敌方单位攻击时，使该友方单位增加4级[Breath]强度并在本回合与下回合中使该友方单位获得1层[CriticalDamageUp](每回合每名人格最多1次)\n- 对于属于剑契组的人格，本饰品的效果变为2倍",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 88643,
-   "name": "粉碎的木制刑具",
-   "category": "斩击",
-   "descriptions": {
-    "base": "使用斩击技能命中敌方单位时，下回合对其施加1层[DefenseDown](每个技能最多2次)\n友方单位攻击速度值低于自身的敌方单位时，速度值每相差1点，使该友方单位基础攻击技能造成的伤害+3%(最多+12%)\n- 若敌方单位带有[Binding]，则使增加的伤害与其最大值变为2倍",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 80001,
-   "name": "无纹的刀镡",
-   "category": "斩击",
-   "descriptions": {
-    "base": "自身每带有1级[Breath]强度，使自身斩击技能造成的伤害+1%(最多+15%)",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 89877,
-   "name": "本国剑谱",
-   "category": "斩击",
-   "descriptions": {
-    "base": "若敌方单位的斩击抗性不高于1.5，则使其斩击抗性+0.3\n斩击技能的攻击等级+2\n攻击斩击抗性为脆弱(抗性超过1.0；不包括陷入混乱)的敌方单位时，使自身造成的斩击伤害+(5+目标的斩击抗性×10)%(最多+25%)\n自身每带有1级[Breath]强度，使自身斩击技能造成的伤害+1.5%(最多+30%)\n使不属于剑契组且属于S公司的人格中最先编入的1名人格视作属于剑契组的人格并使其在每回合获得[SwordStriking]\n回合开始时，若属于剑契组的人格不低于3名，则触发该效果(以参战人员为基准)\n战斗开始时使装备了暴怒或傲慢技能且属于剑契组的人格获得1层[SwordStriking]",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  },
-  {
-   "id": 86992,
-   "name": "翼形蜡烛",
-   "category": "烧伤",
-   "descriptions": {
-    "base": "回合开始时，若属于黎明事务所的人格不低于3名，则触发该效果(以编队人员为基准)\n首个回合开始时，使全体友方单位获得2层[DawnHerald]\n战斗开始时，使黎明事务所 收尾人 辛克莱恢复10点理智值，该人格通过被动“不稳定的自我外壳”进入不稳定E.G.O::蜡翼状态的理智值条件改为不低于25点\n\n[属于黎明事务所的人格专属]\n基础技能攻击命中时，使目标增加2级[Combustion]强度与2级[Vibration]强度(每个技能最多1次)\n属于黎明事务所的人格视作施加[Combustion]与[Vibration]的人格\n- 属于黎明事务所的人格的基础技能视作施加[Combustion]与[Vibration]的技能\n关卡开始时，若黎明事务所 收尾人 浮士德在场，则使其获得1层[BattleInstinct]",
-    "plus": "",
-    "double_plus": ""
-   },
-   "simple_descriptions": {
-    "base": "",
-    "plus": "",
-    "double_plus": ""
-   },
-   "isCustom": true
-  }
- ],
+ "customGifts": [],
  "giftLabels": {
   "9091": "",
   "9239": "",
@@ -249,7 +24,7 @@
   "9812": "复刻",
   "9813": "复刻",
   "9814": "复刻",
-  "9815": "复刻",
+  "9272": "复刻",
   "9816": "复刻",
   "9818": "复刻",
   "9835": "",
@@ -257,8 +32,8 @@
   "9841": "复刻",
   "9842": "复刻",
   "9843": "复刻",
-  "9845": "复刻",
-  "9846": "复刻",
+  "9269": "复刻",
+  "9270": "复刻",
   "9308": "复刻",
   "9309": "复刻",
   "9310": "复刻",
@@ -334,7 +109,7 @@
   "9829": "打击",
   "9835": "泛用",
   "9843": "流血",
-  "82089": "震颤",
+  "9254": "震颤",
   "9314": "打击",
   "9315": "突刺",
   "9316": "充能",
@@ -359,7 +134,7 @@
     "double_plus": ""
    }
   },
-  "9815": {
+  "9272": {
    "name": "暗中行动",
    "category": "破裂",
    "descriptions": {
@@ -842,7 +617,7 @@
     9788,
     9791
    ],
-   "resultId": 9815
+   "resultId": 9272
   },
   {
    "id": "c865ce8e-925d-4008-94b1-065c73406628",
@@ -857,9 +632,9 @@
    "materialIds": [
     9109,
     9206,
-    9845
+    9269
    ],
-   "resultId": 9846
+   "resultId": 9270
   },
   {
    "id": "4fda9107-9dab-47c2-9207-5a04018733f1",
@@ -909,9 +684,9 @@
    "materialIds": [
     9193,
     9716,
-    80001
+    9279
    ],
-   "resultId": 89877
+   "resultId": 9280
   }
  ],
  "cardPacksPresetVersion": 5,
@@ -936,7 +711,7 @@
   },
   {
    "id": "bffdf1e7-2a52-4d27-8e04-d1dbe69fa363",
-   "name": "无慈悲者",
+   "name": "无法去爱",
    "imageKey": "Canto_II_hard.png",
    "floors": [
     1,
@@ -953,7 +728,7 @@
   },
   {
    "id": "1e885087-8f7d-436c-aff9-79fb131e19da",
-   "name": "无作为者",
+   "name": "未曾面对",
    "imageKey": "Canto_III_hard.png",
    "floors": [
     2,
@@ -2496,7 +2271,7 @@
   "9814": [
    "0a18fc3f-862b-48d5-a5e8-edc2a724db74"
   ],
-  "9815": [
+  "9272": [
    "3e74016d-b4ea-4f11-b648-7cb9a88d64fb"
   ],
   "9816": [
@@ -2553,59 +2328,16 @@
   "9843": [
    "767a17ab-d3b0-4c20-941b-dec996b03406"
   ],
-  "9845": [
+  "9269": [
    "3e74016d-b4ea-4f11-b648-7cb9a88d64fb"
   ],
-  "9846": [
+  "9270": [
    "3e74016d-b4ea-4f11-b648-7cb9a88d64fb"
   ],
-  "9848": [
+  "9252": [
    "b514a57d-31f9-447d-b6d8-93791a298063"
   ],
-  "80001": [
-   "7eb53650-2a02-44c8-a671-3eb0063d87c6"
-  ],
-  "81030": [
-   "f4683d1b-853d-4acb-bef6-e53da04b9eb6",
-   "2ecaf6b6-8757-4773-90e7-181e5c375f6e",
-   "fec647c1-05f5-4128-aa9f-16ea66b3b0b3",
-   "546e2539-da92-44a0-a26a-450ee1790fdc"
-  ],
-  "81712": [
-   "2c8f285e-4217-4064-853c-a82f8d5d9af0"
-  ],
-  "81861": [
-   "7eb53650-2a02-44c8-a671-3eb0063d87c6"
-  ],
-  "81958": [
-   "7eb53650-2a02-44c8-a671-3eb0063d87c6"
-  ],
-  "82089": [
-   "46ec761b-bf3a-413c-8c1e-a9e5f1846e29"
-  ],
-  "83253": [
-   "4cfa5775-c428-4c9b-919d-ad289ef6c955"
-  ],
-  "83340": [
-   "7eb53650-2a02-44c8-a671-3eb0063d87c6"
-  ],
-  "83851": [
-   "7eb53650-2a02-44c8-a671-3eb0063d87c6"
-  ],
-  "86603": [
-   "9c4cf949-57dc-47bf-bb69-f0c1abcb56f6"
-  ],
-  "86992": [
-   "4f7b6434-3697-4f88-9d1c-ef75794051b8",
-   "c8ae2b00-ed41-4c44-96a2-35769b63c4ba"
-  ],
-  "88643": [
-   "7eb53650-2a02-44c8-a671-3eb0063d87c6"
-  ],
-  "89048": [
-   "34e48ea5-da23-4105-b0cd-c3af77e333c8"
-  ],
-  "89877": [
+  "9280": [
    "7eb53650-2a02-44c8-a671-3eb0063d87c6"
   ],
   "9303": [
@@ -3066,7 +2798,7 @@
   "9812": "II",
   "9813": "II",
   "9814": "III",
-  "9815": "IV",
+  "9272": "IV",
   "9816": "IV",
   "9817": "III",
   "9818": "III",
@@ -3095,29 +2827,29 @@
   "9841": "IV",
   "9842": "III",
   "9843": "III",
-  "9845": "II",
-  "9846": "IV",
+  "9269": "II",
+  "9270": "IV",
   "9847": "I",
-  "9848": "IV",
+  "9252": "IV",
   "9991": "I",
   "9992": "II",
   "9993": "III",
   "9994": "IV",
   "9995": "V",
-  "80001": "I",
-  "81030": "III",
-  "81712": "IV",
-  "81861": "III",
-  "81958": "II",
-  "82089": "IV",
-  "83253": "IV",
-  "83340": "II",
-  "83851": "III",
-  "86603": "IV",
-  "86992": "III",
-  "88643": "II",
-  "89048": "IV",
-  "89877": "IV",
+  "9279": "I",
+  "9273": "III",
+  "9251": "IV",
+  "9276": "III",
+  "9275": "II",
+  "9254": "IV",
+  "9255": "IV",
+  "9277": "II",
+  "9274": "III",
+  "9250": "IV",
+  "9282": "III",
+  "9278": "II",
+  "9253": "IV",
+  "9280": "IV",
   "9314": "IV",
   "9315": "IV",
   "9316": "IV",

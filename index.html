@@ -438,8 +438,8 @@ const packsOf = id => {
 
 /* 数据版本：改了 data/*.json 就把这个 +1 —— 浏览器才会去拉新的；没改就一直吃缓存。
    （这是手机上"每次打开都卡一会儿、第一下点不动"的根因：原来每个数据都 no-store，每次都重下） */
-const DATA_VER = 'v94';
-const PAGE_VER = '30j';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
+const DATA_VER = 'v98';
+const PAGE_VER = '30k';   /* 改 index.html 或皮肤时手动 bump，徽章上看得见 */
 const J = p => fetch(p + '?v=' + DATA_VER).then(x => x.json());
 
 async function boot(){
@@ -1420,29 +1420,29 @@ function toggleBgm(f){
   if(cur === f && !a.paused) a.pause(); else a.play().catch(()=>{});
 }
 function syncBgmBtns(){
-  $('bgmLei').classList.toggle('hidden', !S.playedBgm.has('BGM_LeiHeng.ogg'));
-  $('bgmMat').classList.toggle('hidden', !S.playedBgm.has('BGM_Matthias.ogg'));
-  $('bgmMao').classList.toggle('nav-btn--playing', !!(audio && cur==='BGM_Mao.ogg' && !audio.paused));
-  $('bgmHa').classList.toggle('nav-btn--playing', !!(audio && cur==='BGM_Ha.ogg' && !audio.paused));
-  $('bgmLian').classList.toggle('nav-btn--playing', !!(audio && cur==='BGM_Lian.ogg' && !audio.paused));
+  $('bgmLei').classList.toggle('hidden', !S.playedBgm.has('BGM_LeiHeng_opus.ogg'));
+  $('bgmMat').classList.toggle('hidden', !S.playedBgm.has('BGM_Matthias_opus.ogg'));
+  $('bgmMao').classList.toggle('nav-btn--playing', !!(audio && cur==='BGM_Mao_opus.ogg' && !audio.paused));
+  $('bgmHa').classList.toggle('nav-btn--playing', !!(audio && cur==='BGM_Ha_opus.ogg' && !audio.paused));
+  $('bgmLian').classList.toggle('nav-btn--playing', !!(audio && cur==='BGM_Lian_opus.ogg' && !audio.paused));
 }
 /* 点特定饰品才起的 BGM（原版规则：为了指挥官→QINHU→雷恒；复仇账簿：附录→YILI→马蒂亚斯） */
 function triggerGiftBgm(g){
   if(!g) return;
   if(g.name === '为了指挥官'){
     sfx('QINHU');
-    setTimeout(()=>{ if(!(audio && cur==='BGM_LeiHeng.ogg' && !audio.paused)) playBgm('BGM_LeiHeng.ogg'); }, 6000);
+    setTimeout(()=>{ if(!(audio && cur==='BGM_LeiHeng_opus.ogg' && !audio.paused)) playBgm('BGM_LeiHeng_opus.ogg'); }, 6000);
   }
   if(g.name === '复仇账簿：附录'){
     sfx('YILI');
-    setTimeout(()=>{ if(!(audio && cur==='BGM_Matthias.ogg' && !audio.paused)) playBgm('BGM_Matthias.ogg'); }, 4000);
+    setTimeout(()=>{ if(!(audio && cur==='BGM_Matthias_opus.ogg' && !audio.paused)) playBgm('BGM_Matthias_opus.ogg'); }, 4000);
   }
 }
-$('bgmLei').onclick=()=>toggleBgm('BGM_LeiHeng.ogg');
-$('bgmMat').onclick=()=>toggleBgm('BGM_Matthias.ogg');
-$('bgmMao').onclick=()=>toggleBgm('BGM_Mao.ogg');
-$('bgmHa').onclick=()=>toggleBgm('BGM_Ha.ogg');
-$('bgmLian').onclick=()=>toggleBgm('BGM_Lian.ogg');
+$('bgmLei').onclick=()=>toggleBgm('BGM_LeiHeng_opus.ogg');
+$('bgmMat').onclick=()=>toggleBgm('BGM_Matthias_opus.ogg');
+$('bgmMao').onclick=()=>toggleBgm('BGM_Mao_opus.ogg');
+$('bgmHa').onclick=()=>toggleBgm('BGM_Ha_opus.ogg');
+$('bgmLian').onclick=()=>toggleBgm('BGM_Lian_opus.ogg');
 $('bgmMute').onclick=()=>{
   muted = !muted;
   $('bgmMute').classList.toggle('nav-btn--muted', muted);
